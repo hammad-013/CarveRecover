@@ -1,38 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom'
 
-const topBarStyle = {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  height: '44px',
-  borderBottom: '1px solid var(--color-line)',
-  backgroundColor: 'var(--color-surface)',
-}
-
-const innerStyle = {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  width: '100%',
-  maxWidth: '1120px',
-  margin: '0 auto',
-  padding: '0 24px',
-}
-
-const brandStyle = {
-  fontSize: '18px',
-  fontWeight: 600,
-  color: 'var(--color-ink)',
-  textDecoration: 'none',
-  letterSpacing: '-0.01em',
-}
-
-const navStyle = {
-  display: 'flex',
-  alignItems: 'center',
-  gap: '24px',
-}
-
 function navLinkStyle({ isActive }) {
   return {
     fontSize: '14px',
@@ -42,37 +9,49 @@ function navLinkStyle({ isActive }) {
   }
 }
 
-const pageWrapStyle = {
-  maxWidth: '1120px',
-  margin: '0 auto',
-  padding: '0 24px',
-}
-
 export default function Layout() {
   return (
     <>
-      <header style={topBarStyle}>
-        <div style={innerStyle}>
-          <NavLink to="/" style={brandStyle}>
+      <header style={{
+        borderBottom: '1px solid var(--color-line)',
+        backgroundColor: 'var(--color-surface)',
+      }}>
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          height: '44px',
+          maxWidth: '1120px',
+          margin: '0 auto',
+          padding: '0 24px',
+        }}>
+          <NavLink
+            to="/"
+            style={{
+              fontSize: '18px',
+              fontWeight: 600,
+              color: 'var(--color-ink)',
+              textDecoration: 'none',
+            }}
+          >
             CarveRecover
           </NavLink>
 
-          <nav aria-label="Main navigation" style={navStyle}>
-            <NavLink to="/" end style={navLinkStyle}>
-              Scan
-            </NavLink>
-            <NavLink to="/diagrams" style={navLinkStyle}>
-              Diagrams
-            </NavLink>
-            <NavLink to="/tests" style={navLinkStyle}>
-              Tests
-            </NavLink>
+          <nav aria-label="Main navigation" style={{ display: 'flex', gap: '24px' }}>
+            <NavLink to="/" end style={navLinkStyle}>Scan</NavLink>
+            <NavLink to="/diagrams" style={navLinkStyle}>Diagrams</NavLink>
+            <NavLink to="/tests"    style={navLinkStyle}>Tests</NavLink>
           </nav>
         </div>
       </header>
-      <div style={pageWrapStyle}>
+
+      <main style={{
+        maxWidth: '1120px',
+        margin: '0 auto',
+        padding: '0 24px',
+      }}>
         <Outlet />
-      </div>
+      </main>
     </>
   )
 }
