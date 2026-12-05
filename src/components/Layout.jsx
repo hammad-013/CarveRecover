@@ -39,8 +39,6 @@ export default function Layout() {
 
           <nav aria-label="Main navigation" style={{ display: 'flex', gap: '24px' }}>
             <NavLink to="/" end style={navLinkStyle}>Scan</NavLink>
-            <NavLink to="/diagrams" style={navLinkStyle}>Diagrams</NavLink>
-            <NavLink to="/tests"    style={navLinkStyle}>Tests</NavLink>
           </nav>
         </div>
       </header>

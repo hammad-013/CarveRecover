@@ -9,9 +9,24 @@ import CandidateTable  from '../components/CandidateTable.jsx'
 import StatusLabel     from '../components/StatusLabel.jsx'
 import HashText        from '../components/HashText.jsx'
 import HexViewer       from '../components/HexViewer.jsx'
+import ReportPanel     from '../components/ReportPanel.jsx'
 
-function Section({ children, style }) {
-  return <div style={{ marginTop: '32px', ...style }}>{children}</div>
+// Helpers 
+
+function Section({ children }) {
+  return <div style={{ marginTop: '32px' }}>{children}</div>
+}
+
+function LoadingText({ text }) {
+  return <p style={{ fontSize: '13px', color: 'var(--color-muted)', margin: 0 }}>{text}</p>
+}
+
+function ErrorText({ err }) {
+  return (
+    <p style={{ fontSize: '13px', color: 'var(--color-corrupt)', margin: 0 }}>
+      {String(err?.detail ?? err)} ({err?.status ?? '—'})
+    </p>
+  )
 }
 
 function summarise(candidates) {
@@ -21,23 +36,40 @@ function summarise(candidates) {
   }
   return counts
 }
-
+ 
 export default function Results() {
   const { scanId } = useParams()
   const id = Number(scanId)
 
-  const [scan,        setScan]        = useState(null)
-  const [image,       setImage]       = useState(null)
-  const [candidates,  setCandidates]  = useState([])
-  const [entropy,     setEntropy]     = useState(null)
-  const [loading,     setLoading]     = useState(true)
-  const [error,       setError]       = useState(null)
+  const [scan,       setScan]      = useState(null)
+  const [scanLoad,   setScanLoad]  = useState(true)
+  const [scanErr,    setScanErr]   = useState(null)
+
+  const [image,      setImage]     = useState(null)
+
+  const [candidates,  setCandidates] = useState([])
+  const [candLoad,    setCandLoad]   = useState(true)
+  const [candErr,     setCandErr]    = useState(null)
+
+  const [entropy,     setEntropy]   = useState(null)
+  const [entLoad,     setEntLoad]   = useState(true)
+  const [entErr,      setEntErr]    = useState(null)
 
   const [recoveredMap, setRecoveredMap] = useState(new Map())
 
-  const [selectedId,  setSelectedId]  = useState(null)
+  const [selectedId, setSelectedId] = useState(null)
 
   const intervalRef = useRef(null)
+
+  function fetchSubs(cancelled) {
+    getCandidates(id)
+      .then(c => { if (!cancelled) { setCandidates(c); setCandLoad(false) } })
+      .catch(e => { if (!cancelled) { setCandErr(e);   setCandLoad(false) } })
+
+    getEntropy(id)
+      .then(e => { if (!cancelled) { setEntropy(e);   setEntLoad(false) } })
+      .catch(e => { if (!cancelled) { setEntErr(e);   setEntLoad(false) } })
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -47,16 +79,15 @@ export default function Results() {
         const s = await getScan(id)
         if (cancelled) return
         setScan(s)
-        setLoading(false)
+        setScanLoad(false)
 
         getImage(s.image_id).then(img => { if (!cancelled) setImage(img) })
 
-        getCandidates(id).then(c  => { if (!cancelled) setCandidates(c)  })
-        getEntropy(id).then(e     => { if (!cancelled) setEntropy(e)     })
+        fetchSubs(cancelled)
 
         if (s.status === 'finished' || s.status === 'failed') return
       } catch (err) {
-        if (!cancelled) { setError(err); setLoading(false) }
+        if (!cancelled) { setScanErr(err); setScanLoad(false) }
         return
       }
 
@@ -65,8 +96,7 @@ export default function Results() {
           const s = await getScan(id)
           if (cancelled) return
           setScan(s)
-          getCandidates(id).then(c => { if (!cancelled) setCandidates(c) })
-          getEntropy(id).then(e    => { if (!cancelled) setEntropy(e)    })
+          fetchSubs(cancelled)
 
           if (s.status === 'finished' || s.status === 'failed') {
             clearInterval(intervalRef.current)
@@ -87,7 +117,7 @@ export default function Results() {
         intervalRef.current = null
       }
     }
-  }, [id])
+  }, [id]) 
 
   async function handleRecover(candidateId) {
     try {
@@ -101,27 +131,25 @@ export default function Results() {
     }
   }
 
-  if (loading) {
+  if (scanLoad) {
     return (
       <div style={{ paddingTop: '32px' }}>
-        <p style={{ fontSize: '13px', color: 'var(--color-muted)' }}>Loading scan…</p>
+        <LoadingText text="Loading scan…" />
       </div>
     )
   }
-  if (error) {
+  if (scanErr) {
     return (
       <div style={{ paddingTop: '32px' }}>
-        <p style={{ fontSize: '13px', color: 'var(--color-corrupt)' }}>
-          {String(error.detail ?? error)} ({error.status ?? '—'})
-        </p>
+        <ErrorText err={scanErr} />
       </div>
     )
   }
 
-  const filename   = image?.filename ?? `image ${scan.image_id}`
-  const imageSize  = image?.size_bytes ?? scan.total_bytes ?? 1
-  const counts     = summarise(candidates)
-  const selected   = candidates.find(c => c.id === selectedId) ?? null
+  const filename  = image?.filename ?? `image ${scan.image_id}`
+  const imageSize = image?.size_bytes ?? scan.total_bytes ?? 1
+  const counts    = summarise(candidates)
+  const selected  = candidates.find(c => c.id === selectedId) ?? null
 
   const showIntegrity = image?.sha256_after != null
   const hashMatch     = image?.sha256_before === image?.sha256_after
@@ -149,66 +177,98 @@ export default function Results() {
 
       <Section>
         <p className="section-heading" style={{ marginBottom: '10px' }}>Disk map</p>
-        <DiskMap
-          candidates={candidates}
-          imageSize={imageSize}
-          selectedId={selectedId}
-          onSelect={setSelectedId}
-        />
+        {candLoad ? (
+          <LoadingText text="Loading candidates…" />
+        ) : candErr ? (
+          <ErrorText err={candErr} />
+        ) : (
+          <DiskMap
+            candidates={candidates}
+            imageSize={imageSize}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+          />
+        )}
       </Section>
 
-      {entropy && entropy.values.length > 0 && (
-        <Section>
-          <EntropyStrip values={entropy.values} blockSize={entropy.block_size} />
-        </Section>
-      )}
-
       <Section>
-        <p style={{ fontSize: '13px', color: 'var(--color-ink)', margin: '0 0 4px' }}>
-          {candidates.length} candidate{candidates.length !== 1 ? 's' : ''}:
-          {' '}{counts.valid} valid,
-          {' '}{counts.corrupt} corrupt,
-          {' '}{counts.truncated} truncated,
-          {' '}{counts.size_guessed} size guessed,
-          {' '}{counts.rejected} rejected
-        </p>
-
-        {showIntegrity && (
-          <p style={{ fontSize: '13px', margin: '4px 0 0' }}>
-            Image SHA-256 before and after scan:{' '}
-            {hashMatch ? (
-              <span style={{ color: 'var(--color-valid)' }}>match</span>
-            ) : (
-              <span style={{ color: 'var(--color-corrupt)', fontWeight: 600 }}>MISMATCH</span>
-            )}
+        {entLoad ? (
+          <LoadingText text="Loading entropy…" />
+        ) : entErr ? (
+          <ErrorText err={entErr} />
+        ) : entropy && entropy.values.length > 0 ? (
+          <EntropyStrip values={entropy.values} blockSize={entropy.block_size} />
+        ) : (
+          <p style={{ fontSize: '13px', color: 'var(--color-muted)', margin: 0 }}>
+            No entropy data yet.
           </p>
         )}
       </Section>
 
       <Section>
-        <p className="section-heading" style={{ marginBottom: '10px' }}>Candidates</p>
-        <CandidateTable
-          candidates={candidates}
-          selectedId={selectedId}
-          onSelect={setSelectedId}
-          recoveredMap={recoveredMap}
-          onRecover={handleRecover}
-        />
+        {candLoad ? (
+          <LoadingText text="Loading summary…" />
+        ) : candErr ? null : (
+          <>
+            <p style={{ fontSize: '13px', color: 'var(--color-ink)', margin: '0 0 4px' }}>
+              {candidates.length} candidate{candidates.length !== 1 ? 's' : ''}:
+              {' '}{counts.valid} valid,
+              {' '}{counts.corrupt} corrupt,
+              {' '}{counts.truncated} truncated,
+              {' '}{counts.size_guessed} size guessed,
+              {' '}{counts.rejected} rejected
+            </p>
+
+            {showIntegrity && (
+              <p style={{ fontSize: '13px', margin: '4px 0 0' }}>
+                Image SHA-256 before and after scan:{' '}
+                {hashMatch ? (
+                  <span style={{ color: 'var(--color-valid)' }}>match</span>
+                ) : (
+                  <span style={{ color: 'var(--color-corrupt)', fontWeight: 600 }}>MISMATCH</span>
+                )}
+              </p>
+            )}
+          </>
+        )}
       </Section>
 
       <Section>
-        {selected ? (
+        <p className="section-heading" style={{ marginBottom: '10px' }}>Candidates</p>
+        {candLoad ? (
+          <LoadingText text="Loading candidates…" />
+        ) : candErr ? (
+          <ErrorText err={candErr} />
+        ) : (
+          <CandidateTable
+            candidates={candidates}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+            recoveredMap={recoveredMap}
+            onRecover={handleRecover}
+          />
+        )}
+      </Section>
+
+      <Section>
+        {candLoad ? (
+          <LoadingText text="Loading candidates…" />
+        ) : selected ? (
           <SelectedPanel
             candidate={selected}
             recovered={recoveredMap.get(selected.id)}
             imageId={scan.image_id}
           />
         ) : (
-          <p style={{ fontSize: '13px', color: 'var(--color-muted)' }}>
+          <p style={{ fontSize: '13px', color: 'var(--color-muted)', margin: 0 }}>
             Select a candidate to see details.
           </p>
         )}
       </Section>
+
+      <div style={{ marginTop: '32px', paddingTop: '32px', borderTop: '1px solid var(--color-line)' }}>
+        <ReportPanel scanId={id} />
+      </div>
 
     </div>
   )
@@ -228,7 +288,6 @@ function SelectedPanel({ candidate: c, recovered, imageId }) {
     <div>
       <p className="section-heading" style={{ marginBottom: '10px' }}>Candidate details</p>
 
-      {/* Key/value table */}
       <table className="kv-table" style={{ marginBottom: '16px' }}>
         <tbody>
           {rows.map(({ label, value }) => (

@@ -164,13 +164,6 @@ export function buildDownloadUrl(recoveredId) {
 }
 
 export function buildReportUrl(scanId, format) {
-  if (USE_MOCK) {
-    const content = format === 'html'
-      ? `<html><body><h1>CarveRecover Report</h1><p>Scan ${scanId} mock report.</p></body></html>`
-      : JSON.stringify({ scan_id: scanId, candidates: mockCandidates }, null, 2);
-    const mime = format === 'html' ? 'text/html' : 'application/json';
-    return `data:${mime};charset=utf-8,${encodeURIComponent(content)}`;
-  }
   return `${BASE}/scans/${scanId}/report?format=${format}`;
 }
 

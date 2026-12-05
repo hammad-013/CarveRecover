@@ -9,7 +9,7 @@
   --color-line:         #deded9;  /* 1px borders         */
   --color-hover:        #f0f0ec;  /* table row hover     */
 
-  /*  Status colors */
+  /*  Status colors  */
   --color-valid:        #2f6f4e;
   --color-corrupt:      #a33a2f;
   --color-truncated:    #9a6b12;
@@ -38,25 +38,23 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Focus */
+/* Focus  */
 :focus-visible {
   outline: 2px solid var(--color-ink);
   outline-offset: 2px;
 }
 
-/* Remove default outline for mouse users */
 :focus:not(:focus-visible) {
   outline: none;
 }
 
-/* Monospace utility  */
 .mono {
   font-family: ui-monospace, "Cascadia Code", "Source Code Pro", Menlo,
                Consolas, "DejaVu Sans Mono", monospace;
   font-size: 13px;
 }
 
-/* Typography helpers  */
+/* Typography  */
 .page-title {
   font-size: 18px;
   font-weight: 600;
@@ -83,16 +81,16 @@ body {
   font-size: 13px;
 }
 
-/*  Buttons  */
+/* Buttons  */
 
-/* Primary: solid ink background */
+/* Primary: solid ink background, white text */
 .btn-primary {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 6px 14px;
   background: var(--color-ink);
-  color: #ffffff;
+  color: var(--color-surface);     /* white via token */
   font-family: inherit;
   font-size: 14px;
   line-height: 1.4;
@@ -102,8 +100,8 @@ body {
   white-space: nowrap;
 }
 .btn-primary:hover:not(:disabled) {
-  background: #333333;
-  border-color: #333333;
+  /* Slightly lighter than ink — expressed as opacity overlay so no raw hex needed */
+  opacity: 0.85;
 }
 .btn-primary:disabled {
   opacity: 0.4;
@@ -138,7 +136,7 @@ body {
   cursor: not-allowed;
 }
 
-/* Plain: no border, muted color — used for "all" / "none" toggles */
+/* Plain: no border, muted — for "all" / "none" toggles */
 .btn-plain {
   display: inline-flex;
   align-items: center;
@@ -158,7 +156,7 @@ body {
   background: var(--color-hover);
 }
 
-/* Form inputs */
+/* Form inputs  */
 input[type="text"],
 input[type="number"] {
   font-family: inherit;
@@ -171,7 +169,7 @@ input[type="number"] {
   min-width: 0;
 }
 
-/* Semantic table base  */
+/* Semantic table */
 .data-table {
   width: 100%;
   border-collapse: collapse;
@@ -199,13 +197,12 @@ input[type="number"] {
 .data-table tbody tr.selected td {
   background: var(--color-hover);
 }
-/* 2px ink left border on selected row */
 .data-table tbody tr.selected td:first-child {
   border-left: 2px solid var(--color-ink);
   padding-left: 8px;
 }
 
-/* Error / empty / loading states  */
+/* State helpers */
 .state-box {
   padding: 16px;
   font-size: 13px;
@@ -215,7 +212,7 @@ input[type="number"] {
   color: var(--color-corrupt);
 }
 
-/* Key / value pair table  */
+/* Key/value table */
 .kv-table {
   width: 100%;
   border-collapse: collapse;
@@ -229,4 +226,9 @@ input[type="number"] {
   color: var(--color-muted);
   width: 160px;
   white-space: nowrap;
+}
+
+/* Report download links */
+.report-link:hover {
+  background-color: var(--color-hover);
 }
