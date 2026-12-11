@@ -1,1 +1,173 @@
-"""End-of-file finders: given a Hit and the image bytes, return the end offset."""
+"""End-of-file finders: given a file handle and a start offset, return an EndResult."""
+
+import struct
+from .models import EndResult
+
+
+
+def find_forward(f, start: int, pattern: bytes, limit: int, chunk: int = 1 << 20) -> int:
+
+    pat_len = len(pattern)
+    tail = b""
+    pos = start
+
+    f.seek(start)
+    while pos < limit:
+        to_read = min(chunk, limit - pos)
+        raw = f.read(to_read)
+        if not raw:
+            break
+
+        buf = tail + raw
+        base = pos - len(tail)
+
+        idx = buf.find(pattern)
+        while idx != -1:
+            abs_idx = base + idx
+            if abs_idx + pat_len <= limit:
+                return abs_idx
+            break  
+            idx = buf.find(pattern, idx + 1) 
+
+        pos += len(raw)
+
+        if pat_len - 1 == 0:
+            tail = b""
+        else:
+            tail = buf[-(pat_len - 1):]
+
+    return -1
+
+
+def end_jpeg(f, start: int, limit: int) -> EndResult:
+    idx = find_forward(f, start + 2, b"\xff\xd9", limit)
+    if idx == -1:
+        return EndResult(limit, False, "max_size")
+    return EndResult(idx + 2, True, "footer")
+
+
+def end_png(f, start: int, limit: int) -> EndResult:
+    marker = bytes.fromhex("49454e44ae426082")
+    idx = find_forward(f, start, marker, limit)
+    if idx == -1:
+        return EndResult(limit, False, "max_size")
+    return EndResult(idx + 8, True, "footer")
+
+
+def end_pdf(f, start: int, limit: int) -> EndResult:
+    idx_sx = find_forward(f, start, b"startxref", limit)
+    if idx_sx == -1:
+        return EndResult(limit, False, "max_size")
+    idx_eof = find_forward(f, idx_sx, b"%%EOF", limit)
+    if idx_eof == -1:
+        return EndResult(limit, False, "max_size")
+    return EndResult(idx_eof + 5, True, "footer")
+
+
+def end_zip(f, start: int, limit: int) -> EndResult:
+    eocd_sig = b"\x50\x4b\x05\x06"
+    idx = find_forward(f, start, eocd_sig, limit)
+    if idx == -1:
+        return EndResult(limit, False, "max_size")
+    f.seek(idx + 20)
+    raw = f.read(2)
+    if len(raw) < 2:
+        return EndResult(limit, False, "max_size")
+    comment_len = struct.unpack("<H", raw)[0]
+    end = idx + 22 + comment_len
+    if end > limit:
+        return EndResult(limit, False, "max_size")
+    return EndResult(end, True, "footer")
+
+
+def end_bmp(f, start: int, limit: int) -> EndResult:
+    f.seek(start + 2)
+    raw = f.read(4)
+    if len(raw) < 4:
+        return EndResult(limit, False, "max_size")
+    size = struct.unpack("<I", raw)[0]
+    if size < 26 or size > limit - start:
+        return EndResult(limit, False, "max_size")
+    return EndResult(start + size, True, "size_field")
+
+
+def end_gif(f, start: int, limit: int) -> EndResult:
+    f.seek(start)
+    header = f.read(6)
+    if len(header) < 6:
+        return EndResult(limit, False, "max_size")
+
+    lsd = f.read(7)
+    if len(lsd) < 7:
+        return EndResult(limit, False, "max_size")
+    flags = lsd[4]
+    pos = start + 13  
+
+    if flags & 0x80:
+        gct_entries = 2 ** ((flags & 7) + 1)
+        pos += 3 * gct_entries
+
+    while pos < limit:
+        f.seek(pos)
+        byte = f.read(1)
+        if not byte:
+            return EndResult(limit, False, "max_size")
+        b = byte[0]
+
+        if b == 0x3b:  
+            return EndResult(pos + 1, True, "footer")
+
+        elif b == 0x21:  
+            pos += 1  
+            label = f.read(1)
+            if not label:
+                return EndResult(limit, False, "max_size")
+            pos += 1
+            pos = _skip_sub_blocks(f, pos, limit)
+            if pos < 0:
+                return EndResult(limit, False, "max_size")
+
+        elif b == 0x2c:  
+            pos += 1
+            desc = f.read(9)
+            if len(desc) < 9:
+                return EndResult(limit, False, "max_size")
+            pos += 9
+            local_flags = desc[8]
+            if local_flags & 0x80:
+                lct_entries = 2 ** ((local_flags & 7) + 1)
+                pos += 3 * lct_entries
+            pos += 1
+            pos = _skip_sub_blocks(f, pos, limit)
+            if pos < 0:
+                return EndResult(limit, False, "max_size")
+
+        else:
+            return EndResult(limit, False, "max_size")
+
+    return EndResult(limit, False, "max_size")
+
+
+def _skip_sub_blocks(f, pos: int, limit: int) -> int:
+    while pos < limit:
+        f.seek(pos)
+        raw = f.read(1)
+        if not raw:
+            return -1
+        length = raw[0]
+        pos += 1
+        if length == 0:
+            return pos
+        pos += length
+    return -1
+
+
+
+END_FINDERS: dict[str, object] = {
+    "jpeg": end_jpeg,
+    "png":  end_png,
+    "pdf":  end_pdf,
+    "zip":  end_zip,
+    "bmp":  end_bmp,
+    "gif":  end_gif,
+}
