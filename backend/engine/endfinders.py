@@ -5,6 +5,64 @@ from .models import EndResult
 
 
 
+def _skip_sub_blocks(f, pos: int, limit: int) -> int:
+    while pos < limit:
+        f.seek(pos)
+        raw = f.read(1)
+        if not raw:
+            return -1
+        length = raw[0]
+        pos += 1
+        if length == 0:
+            return pos
+        pos += length
+    return -1
+
+
+
+def walk_gif_blocks(f, pos: int, limit: int):
+    while pos < limit:
+        f.seek(pos)
+        byte = f.read(1)
+        if not byte:
+            return pos, "truncated"
+        b = byte[0]
+
+        if b == 0x3b:  
+            return pos + 1, "ok"
+
+        elif b == 0x21:  
+            pos += 1
+            label = f.read(1)
+            if not label:
+                return pos, "truncated"
+            pos += 1
+            pos = _skip_sub_blocks(f, pos, limit)
+            if pos < 0:
+                return pos, "truncated"
+
+        elif b == 0x2c:  
+            pos += 1
+            desc = f.read(9)
+            if len(desc) < 9:
+                return pos, "truncated"
+            pos += 9
+            local_flags = desc[8]
+           
+            if local_flags & 0x80:
+                lct_entries = 2 ** ((local_flags & 7) + 1)
+                pos += 3 * lct_entries
+            pos += 1  
+            pos = _skip_sub_blocks(f, pos, limit)
+            if pos < 0:
+                return pos, "truncated"
+
+        else:
+            return pos, "corrupt"
+
+    return pos, "truncated"
+
+
 def find_forward(f, start: int, pattern: bytes, limit: int, chunk: int = 1 << 20) -> int:
 
     pat_len = len(pattern)
@@ -26,8 +84,8 @@ def find_forward(f, start: int, pattern: bytes, limit: int, chunk: int = 1 << 20
             abs_idx = base + idx
             if abs_idx + pat_len <= limit:
                 return abs_idx
-            break  
-            idx = buf.find(pattern, idx + 1) 
+            break 
+            idx = buf.find(pattern, idx + 1)  
 
         pos += len(raw)
 
@@ -107,59 +165,10 @@ def end_gif(f, start: int, limit: int) -> EndResult:
         gct_entries = 2 ** ((flags & 7) + 1)
         pos += 3 * gct_entries
 
-    while pos < limit:
-        f.seek(pos)
-        byte = f.read(1)
-        if not byte:
-            return EndResult(limit, False, "max_size")
-        b = byte[0]
-
-        if b == 0x3b:  
-            return EndResult(pos + 1, True, "footer")
-
-        elif b == 0x21:  
-            pos += 1  
-            label = f.read(1)
-            if not label:
-                return EndResult(limit, False, "max_size")
-            pos += 1
-            pos = _skip_sub_blocks(f, pos, limit)
-            if pos < 0:
-                return EndResult(limit, False, "max_size")
-
-        elif b == 0x2c:  
-            pos += 1
-            desc = f.read(9)
-            if len(desc) < 9:
-                return EndResult(limit, False, "max_size")
-            pos += 9
-            local_flags = desc[8]
-            if local_flags & 0x80:
-                lct_entries = 2 ** ((local_flags & 7) + 1)
-                pos += 3 * lct_entries
-            pos += 1
-            pos = _skip_sub_blocks(f, pos, limit)
-            if pos < 0:
-                return EndResult(limit, False, "max_size")
-
-        else:
-            return EndResult(limit, False, "max_size")
-
+    end_pos, result = walk_gif_blocks(f, pos, limit)
+    if result == "ok":
+        return EndResult(end_pos, True, "footer")
     return EndResult(limit, False, "max_size")
-
-
-def _skip_sub_blocks(f, pos: int, limit: int) -> int:
-    while pos < limit:
-        f.seek(pos)
-        raw = f.read(1)
-        if not raw:
-            return -1
-        length = raw[0]
-        pos += 1
-        if length == 0:
-            return pos
-        pos += length
-    return -1
 
 
 
