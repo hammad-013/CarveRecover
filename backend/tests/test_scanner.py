@@ -38,7 +38,6 @@ def test_alignment_filter(tmp_path):
 
 
 def test_magic_crossing_chunk_boundary_found_once(tmp_path):
-    """Magic that straddles a chunk boundary is found exactly once."""
     magic = b"\x01\x02\x03\x04"
     img = tmp_path / "img.bin"
     data = bytearray(1024)
@@ -94,7 +93,6 @@ def test_empty_and_no_hits(tmp_path):
 
 
 def test_magic_offset(tmp_path):
-    """FileType with magic_offset=4 (MP4 'ftyp'): start = match_pos - magic_offset."""
     magic = b"ftyp"
     ftype = FileType(
         id="x", label="X", group="Other",
