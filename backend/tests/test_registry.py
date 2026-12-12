@@ -5,13 +5,18 @@ from engine.registry import REGISTRY, get_types, longest_magic
 
 
 def test_registry_has_six_entries():
-    assert len(REGISTRY) == 6
+    assert len(REGISTRY) == 21
 
 def test_registry_ids_match_keys():
     assert REGISTRY.keys() == {t.id for t in REGISTRY.values()}
 
 def test_registry_ids_are_expected():
-    assert set(REGISTRY.keys()) == {"jpeg", "png", "gif", "bmp", "pdf", "zip"}
+    assert set(REGISTRY.keys()) == {
+        "jpeg", "png", "gif", "bmp", "pdf", "zip",
+        "riff", "sqlite", "7z", "rtf", "iso_bmff", "gzip",
+        "elf", "ogg", "midi", "ole2", "tiff_le", "tiff_be",
+        "mp3_id3", "mp3_sync", "pe",
+    }
 
 
 def test_magic_bytes_non_empty():
@@ -57,7 +62,8 @@ def test_get_types_unknown_raises():
         get_types(["png", "zzz"])
 
 def test_get_types_all_six():
-    result = get_types(list(REGISTRY.keys()))
+    core = ["jpeg", "png", "gif", "bmp", "pdf", "zip"]
+    result = get_types(core)
     assert len(result) == 6
 
 
@@ -75,4 +81,4 @@ def test_longest_magic_single():
 
 def test_longest_magic_all():
     result = longest_magic(list(REGISTRY.values()))
-    assert result == 8  
+    assert result == 16

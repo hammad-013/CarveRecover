@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 VALID, CORRUPT, TRUNCATED, SIZE_GUESSED, REJECTED = (
     "valid", "corrupt", "truncated", "size_guessed", "rejected"
@@ -19,9 +19,10 @@ class FileType:
 class ScanConfig:
     types: list[str]
     sector_aligned: bool = True
-    max_file_size: int = 10 * 1024 * 1024   # 10 MiB
-    chunk_size: int = 4 * 1024 * 1024       # 4 MiB
+    max_file_size: int = 10 * 1024 * 1024
+    chunk_size: int = 4 * 1024 * 1024
     max_candidates: int = 5000
+    max_rejected: int = 100
 
 
 @dataclass(frozen=True)
@@ -34,7 +35,7 @@ class Hit:
 class EndResult:
     end: int
     found: bool
-    method: str  
+    method: str
 
 
 @dataclass
@@ -57,3 +58,21 @@ class RecoveredFile:
     size_bytes: int
     sha256: str
     sha512: str
+
+
+@dataclass
+class ScanResult:
+    candidates: list
+    entropy: list
+    image_size: int
+    duration_ms: float
+    limit_reached: bool
+    rejected_count: int = 0
+    rejected_candidates: list = field(default_factory=list)
+
+@dataclass(frozen=True)
+class Walk:
+    end: int | None
+    status: str
+    note: str = ""
+    certain: bool = True

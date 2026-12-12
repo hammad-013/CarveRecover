@@ -1,0 +1,692 @@
+[
+  {
+    "id": "jpeg1",
+    "type": "jpeg",
+    "offset": 16384,
+    "size": 50,
+    "sha256": "0ca182407d1152845e4dd3ff8560ff2412fe48be197d2e17e0f981fe39c99c55",
+    "expected_status": "valid",
+    "kind": "valid",
+    "note": ""
+  },
+  {
+    "id": "jpeg2",
+    "type": "jpeg",
+    "offset": 32768,
+    "size": 50,
+    "sha256": "0ca182407d1152845e4dd3ff8560ff2412fe48be197d2e17e0f981fe39c99c55",
+    "expected_status": "valid",
+    "kind": "valid",
+    "note": ""
+  },
+  {
+    "id": "jpeg3",
+    "type": "jpeg",
+    "offset": 49152,
+    "size": 50,
+    "sha256": "0ca182407d1152845e4dd3ff8560ff2412fe48be197d2e17e0f981fe39c99c55",
+    "expected_status": "valid",
+    "kind": "valid",
+    "note": ""
+  },
+  {
+    "id": "png1",
+    "type": "png",
+    "offset": 65536,
+    "size": 69,
+    "sha256": "b1ff9c8ea3a780bad09b346c423d2d0e46815926879b18e841d928376a946640",
+    "expected_status": "valid",
+    "kind": "valid",
+    "note": ""
+  },
+  {
+    "id": "png2",
+    "type": "png",
+    "offset": 81920,
+    "size": 69,
+    "sha256": "b1ff9c8ea3a780bad09b346c423d2d0e46815926879b18e841d928376a946640",
+    "expected_status": "valid",
+    "kind": "valid",
+    "note": ""
+  },
+  {
+    "id": "pdf1",
+    "type": "pdf",
+    "offset": 98304,
+    "size": 62,
+    "sha256": "14985f766e64e8cc65094d798cb57aab5ad997f555826c7109d7e74523458f55",
+    "expected_status": "valid",
+    "kind": "valid",
+    "note": ""
+  },
+  {
+    "id": "zip1",
+    "type": "zip",
+    "offset": 114688,
+    "size": 295,
+    "sha256": "aa3f135d6a2b1632294bd5108fe548369687b25317a9f58adc078aa3fc43fd01",
+    "expected_status": "valid",
+    "kind": "valid",
+    "note": ""
+  },
+  {
+    "id": "gif1",
+    "type": "gif",
+    "offset": 131072,
+    "size": 29,
+    "sha256": "1f117ab884befddb6b06149ee2aa019d76d02b8635c49d734031d69d2d0d7f93",
+    "expected_status": "valid",
+    "kind": "valid",
+    "note": ""
+  },
+  {
+    "id": "bmp1",
+    "type": "bmp",
+    "offset": 147456,
+    "size": 58,
+    "sha256": "aa17a30f6ec6d08cd44f4567a44e4b0916ca968a7b2d0a7bb9cdb9a34b461825",
+    "expected_status": "valid",
+    "kind": "valid",
+    "note": ""
+  },
+  {
+    "id": "wav1",
+    "type": "wav",
+    "offset": 2097152,
+    "size": 48,
+    "sha256": "114448ce435018eda5f4a8df39689d79fb4ff3dbfb5cc521002a42e8a6f625bb",
+    "expected_status": "valid",
+    "kind": "valid",
+    "note": ""
+  },
+  {
+    "id": "avi1",
+    "type": "avi",
+    "offset": 2113536,
+    "size": 24,
+    "sha256": "4159bad5b5e233fefebe311f0bb09d6fb4ce530fefb2b47a5f724cf9208f546e",
+    "expected_status": "valid",
+    "kind": "valid",
+    "note": ""
+  },
+  {
+    "id": "webp1",
+    "type": "webp",
+    "offset": 2129920,
+    "size": 26,
+    "sha256": "cde5176ac966af97018abb5eb9ceed0f9aadb09263fd8d20f8fff63662155993",
+    "expected_status": "valid",
+    "kind": "valid",
+    "note": ""
+  },
+  {
+    "id": "sqlite1",
+    "type": "sqlite",
+    "offset": 2146304,
+    "size": 8192,
+    "sha256": "27649901838566bb5122ed2abb383cdaad25f67812662be14098588ac8c9e2cc",
+    "expected_status": "valid",
+    "kind": "valid",
+    "note": ""
+  },
+  {
+    "id": "7z1",
+    "type": "7z",
+    "offset": 2162688,
+    "size": 48,
+    "sha256": "5ec8f591a02e81b4bf63d9b1dc9f79dc3c468ec6aa22eaf150338f43ef944f51",
+    "expected_status": "valid",
+    "kind": "valid",
+    "note": ""
+  },
+  {
+    "id": "rtf1",
+    "type": "rtf",
+    "offset": 2179072,
+    "size": 33,
+    "sha256": "a15de04c469d9acc2e82715a61f0036929bcdcd99c8f4af5f683c7070d8826d3",
+    "expected_status": "valid",
+    "kind": "valid",
+    "note": ""
+  },
+  {
+    "id": "docx1",
+    "type": "docx",
+    "offset": 2195456,
+    "size": 248,
+    "sha256": "4b936dca808fe78fc880d7f5c35de81786e4530d7e1226ce5b90b4e624c44aa1",
+    "expected_status": "valid",
+    "kind": "valid",
+    "note": ""
+  },
+  {
+    "id": "xlsx1",
+    "type": "xlsx",
+    "offset": 2211840,
+    "size": 244,
+    "sha256": "83cf9c492368bcfdd4f6da45b0195f08b909e397abee7835f82cebd7f0613d66",
+    "expected_status": "valid",
+    "kind": "valid",
+    "note": ""
+  },
+  {
+    "id": "pptx1",
+    "type": "pptx",
+    "offset": 2228224,
+    "size": 254,
+    "sha256": "ceee6077f0bae9dca26a90bc1d9cc1cebb9b616c477f649e8850aab78c3b24c5",
+    "expected_status": "valid",
+    "kind": "valid",
+    "note": ""
+  },
+  {
+    "id": "odt1",
+    "type": "odt",
+    "offset": 2244608,
+    "size": 252,
+    "sha256": "686f09c185d29033258b70ad325f1276c3ee87c7f1cc5428df974a97ef008f73",
+    "expected_status": "valid",
+    "kind": "valid",
+    "note": ""
+  },
+  {
+    "id": "jar1",
+    "type": "jar",
+    "offset": 2260992,
+    "size": 159,
+    "sha256": "98cd9ad50befa376e186f0757143d8da0fb745140d6ff5cd660a98f352e0bb60",
+    "expected_status": "valid",
+    "kind": "valid",
+    "note": ""
+  },
+  {
+    "id": "apk1",
+    "type": "apk",
+    "offset": 2277376,
+    "size": 353,
+    "sha256": "be52a09761c9d47156caed9f8a8c417ab33da4ae44d2825e1479f0e7cfc5ed34",
+    "expected_status": "valid",
+    "kind": "valid",
+    "note": ""
+  },
+  {
+    "id": "mp4_1",
+    "type": "mp4",
+    "offset": 2293760,
+    "size": 72,
+    "sha256": "360834fbcba6ae5556116bd4f479ec369609056787ebb6794041590d98444f50",
+    "expected_status": "valid",
+    "kind": "valid",
+    "note": ""
+  },
+  {
+    "id": "mov1",
+    "type": "mov",
+    "offset": 2310144,
+    "size": 72,
+    "sha256": "b328b17275c26dc7be462f1e9703225f0a1a4326c0e855b2c25a1ac495979929",
+    "expected_status": "valid",
+    "kind": "valid",
+    "note": ""
+  },
+  {
+    "id": "gzip1",
+    "type": "gzip",
+    "offset": 2326528,
+    "size": 471,
+    "sha256": "dfdef257acc9bfdf23e416306d28653fa1880cbb978c7c2b450db4190d764ab2",
+    "expected_status": "valid",
+    "kind": "valid",
+    "note": ""
+  },
+  {
+    "id": "elf1",
+    "type": "elf",
+    "offset": 2342912,
+    "size": 128,
+    "sha256": "2434f899fddc29c7f5f197bdd6291d50870b909dc0e62b97405ab0197f4e7e2d",
+    "expected_status": "valid",
+    "kind": "valid",
+    "note": ""
+  },
+  {
+    "id": "ogg1",
+    "type": "ogg",
+    "offset": 2359296,
+    "size": 64,
+    "sha256": "5702de86db538553785d4afb14ae8ef47cc46eb882a12e3d4b6edae3791624c5",
+    "expected_status": "valid",
+    "kind": "valid",
+    "note": ""
+  },
+  {
+    "id": "midi1",
+    "type": "midi",
+    "offset": 2375680,
+    "size": 26,
+    "sha256": "64454629ee0b60f0d39ccbd48a551d4c267a53371af7e51b1ada65ec3d13007a",
+    "expected_status": "valid",
+    "kind": "valid",
+    "note": ""
+  },
+  {
+    "id": "doc1",
+    "type": "doc",
+    "offset": 2392064,
+    "size": 1536,
+    "sha256": "f3eb7b1f4fb915c6b9135dcc5561f4e959e7252774c6fe9c0662aaaa9171c249",
+    "expected_status": "valid",
+    "kind": "valid",
+    "note": ""
+  },
+  {
+    "id": "xls1",
+    "type": "xls",
+    "offset": 2408448,
+    "size": 1536,
+    "sha256": "bcd7c479b211c8b421a70a6fbf7d900d4398686ba9bf1c583be6a1e46c06a168",
+    "expected_status": "valid",
+    "kind": "valid",
+    "note": ""
+  },
+  {
+    "id": "tiff_le1",
+    "type": "tiff",
+    "offset": 2424832,
+    "size": 65,
+    "sha256": "5efb582cf614e17cf3cccdf219297703c6a70dd2b1576080e6487182217abbcc",
+    "expected_status": "valid",
+    "kind": "valid",
+    "note": ""
+  },
+  {
+    "id": "tiff_be1",
+    "type": "tiff",
+    "offset": 2441216,
+    "size": 65,
+    "sha256": "4b263d4eea43ccfe8dc47937f3c75e42831d6a818711bb185f5a0a79f578ba48",
+    "expected_status": "valid",
+    "kind": "valid",
+    "note": ""
+  },
+  {
+    "id": "mp3_id3_1",
+    "type": "mp3",
+    "offset": 2457600,
+    "size": 2095,
+    "sha256": "9845ce8b8b2df4aad7b0c716b309a758fcf1203df94cae789e672f868f98dea7",
+    "expected_status": "valid",
+    "kind": "valid",
+    "note": ""
+  },
+  {
+    "id": "mp3_sync_1",
+    "type": "mp3",
+    "offset": 2473984,
+    "size": 2085,
+    "sha256": "5029fe5e94e494be47b32f17cbf5947dd969212d425429ef5ba22d8af21fa209",
+    "expected_status": "valid",
+    "kind": "valid",
+    "note": ""
+  },
+  {
+    "id": "exe1",
+    "type": "exe",
+    "offset": 2490368,
+    "size": 176,
+    "sha256": "891b69a3b5f4c4d1815b010593ca67c463601210be72b002dac3a846cd3ecacf",
+    "expected_status": "valid",
+    "kind": "valid",
+    "note": ""
+  },
+  {
+    "id": "jpeg_t2",
+    "type": "jpeg",
+    "offset": 1048576,
+    "size": 50,
+    "sha256": "0ca182407d1152845e4dd3ff8560ff2412fe48be197d2e17e0f981fe39c99c55",
+    "expected_status": "valid",
+    "kind": "chunk_boundary",
+    "note": "magic bytes straddle the chunk boundary when chunk_size=1048578"
+  },
+  {
+    "id": "corrupt_png",
+    "type": "png",
+    "offset": 163840,
+    "size": 69,
+    "sha256": "8836a4c64fa3db6fdb98a375785d8bc57c09d573ef9a308930fde38330acca24",
+    "expected_status": "corrupt",
+    "kind": "corrupt",
+    "note": ""
+  },
+  {
+    "id": "corrupt_zip",
+    "type": "zip",
+    "offset": 180224,
+    "size": 295,
+    "sha256": "52bceb040794b31a6ec92854cb8384fafb8982f0dc77cfa5f9738a4aa6fe3bdd",
+    "expected_status": "corrupt",
+    "kind": "corrupt",
+    "note": ""
+  },
+  {
+    "id": "frag_png",
+    "type": "png",
+    "offset": 196608,
+    "size": 8261,
+    "sha256": "50b86f469710d8b416ad4f3fdba44a0b72dcd99edbadee3d85c8f7b409fe4fc1",
+    "expected_status": "corrupt",
+    "kind": "fragmented",
+    "note": "first half + 8 KB gap + second half; CRC mismatch in gap chunk"
+  },
+  {
+    "id": "jpeg_thumb",
+    "type": "jpeg",
+    "offset": 212992,
+    "size": 110,
+    "sha256": "aa2b6456b26593293d7eab59faa97a8d0ecf2ec1585414180ee17aca1d10f017",
+    "expected_status": "valid",
+    "kind": "thumbnail",
+    "note": "valid after end_jpeg marker-walk improvement (was truncated before)"
+  },
+  {
+    "id": "pdf_no_eof",
+    "type": "pdf",
+    "offset": 20447232,
+    "size": 54,
+    "sha256": "f1bc0e0e970890bae8bf709d3f5a633e46284c49b69e2207bcd2189609e5b102",
+    "expected_status": "size_guessed",
+    "kind": "no_footer",
+    "note": "stripped %%EOF; end_pdf cannot find %%EOF within search window"
+  },
+  {
+    "id": "jpeg_no_eoi",
+    "type": "jpeg",
+    "offset": 20840448,
+    "size": 48,
+    "sha256": "359e7cca79f8e97411d84747e2eac6c8e804b33d36105115fc48e6973fbd10c0",
+    "expected_status": "size_guessed",
+    "kind": "no_footer",
+    "note": "stripped EOI; a no-FF tail lets the walker reach the image boundary"
+  },
+  {
+    "id": "corrupt_sqlite",
+    "type": "sqlite",
+    "offset": 2621440,
+    "size": 8192,
+    "sha256": "28ae1d3c5c53b2399aa27880706b93c278f44148ec855f7ce95fb6049b779c05",
+    "expected_status": "corrupt",
+    "kind": "corrupt",
+    "note": ""
+  },
+  {
+    "id": "corrupt_gzip",
+    "type": "gzip",
+    "offset": 2686976,
+    "size": 200083,
+    "sha256": "4a2c81791837c79e7e05b9f5fd61085ef22c5abba4e4abbe62588eaa9d2d70cf",
+    "expected_status": "corrupt",
+    "kind": "corrupt",
+    "note": ""
+  },
+  {
+    "id": "corrupt_ogg",
+    "type": "ogg",
+    "offset": 2949120,
+    "size": 64,
+    "sha256": "c8d0cedbea90bf5c0bf5401da1f6d0b16463b114e5b9317195c6cfb9f5838f83",
+    "expected_status": "corrupt",
+    "kind": "corrupt",
+    "note": ""
+  },
+  {
+    "id": "corrupt_7z",
+    "type": "7z",
+    "offset": 2965504,
+    "size": 48,
+    "sha256": "c57b144ccfd5909b71e863df196121ddcd81e9d056f76474e130620a0a8461d0",
+    "expected_status": "corrupt",
+    "kind": "corrupt",
+    "note": ""
+  },
+  {
+    "id": "corrupt_tiff",
+    "type": "tiff",
+    "offset": 2981888,
+    "size": 65,
+    "sha256": "9d52c324e8b546082727f60c8c3fdc0dae75d618c97b2027ca1cfdb6d74f78a0",
+    "expected_status": "corrupt",
+    "kind": "corrupt",
+    "note": ""
+  },
+  {
+    "id": "ole2_other",
+    "type": "doc",
+    "offset": 2998272,
+    "size": 1536,
+    "sha256": "a867f882aa58f816df33c9f77d8745d79c2b787885ed0528b958ac07cc6b91f2",
+    "expected_status": "rejected",
+    "kind": "other_ole2",
+    "note": ""
+  },
+  {
+    "id": "fake_jpeg",
+    "type": "jpeg",
+    "offset": 262144,
+    "size": 103,
+    "sha256": "1663c73d366cd23a380762a7d411b319159a5e28c909ab4f77d08b43472ed12d",
+    "expected_status": "rejected",
+    "kind": "fake",
+    "note": ""
+  },
+  {
+    "id": "fake_png",
+    "type": "png",
+    "offset": 278528,
+    "size": 108,
+    "sha256": "a1f76d954944aa5baf6d59cbc33793432c6aed8cb308b595e15055a9e37185b7",
+    "expected_status": "rejected",
+    "kind": "fake",
+    "note": ""
+  },
+  {
+    "id": "fake_pdf",
+    "type": "pdf",
+    "offset": 294912,
+    "size": 105,
+    "sha256": "eeb51b04fe4651cf827ccc3f03d25653ff3225a4a99392f88209a2e00f5b0285",
+    "expected_status": "rejected",
+    "kind": "fake",
+    "note": ""
+  },
+  {
+    "id": "fake_zip",
+    "type": "zip",
+    "offset": 311296,
+    "size": 104,
+    "sha256": "c8eaa8e6cf537f4a4d33e57617703411eade8345cf710b7313530595a28971b9",
+    "expected_status": "rejected",
+    "kind": "fake",
+    "note": ""
+  },
+  {
+    "id": "fake_gif",
+    "type": "gif",
+    "offset": 327680,
+    "size": 104,
+    "sha256": "399ab1809da73ea8d27cdd5ffa0116a9ee27c46d5b15d1127e754fb7c950330f",
+    "expected_status": "rejected",
+    "kind": "fake",
+    "note": ""
+  },
+  {
+    "id": "fake_bmp",
+    "type": "bmp",
+    "offset": 344064,
+    "size": 102,
+    "sha256": "54ddcdd848bdf959f4ea76ff57509937dc40462c1e0330f9c93143ff9b23d618",
+    "expected_status": "rejected",
+    "kind": "fake",
+    "note": ""
+  },
+  {
+    "id": "fake_riff",
+    "type": "wav",
+    "offset": 3145728,
+    "size": 104,
+    "sha256": "7e79ea3ae003b9038acbf23c2e0312ce184d2dfc857b345c4ed9955632a1c175",
+    "expected_status": "rejected",
+    "kind": "fake",
+    "note": ""
+  },
+  {
+    "id": "fake_sqlite",
+    "type": "sqlite",
+    "offset": 3162112,
+    "size": 116,
+    "sha256": "c7dda0dc3428922d7d0a48f3470bfa916a16a819673e112080918bb7a2a21714",
+    "expected_status": "rejected",
+    "kind": "fake",
+    "note": ""
+  },
+  {
+    "id": "fake_7z",
+    "type": "7z",
+    "offset": 3178496,
+    "size": 106,
+    "sha256": "5669bdac302b6995e2290d5f9015e142cef8e9647ff1b4c405b4b431e5dddd92",
+    "expected_status": "rejected",
+    "kind": "fake",
+    "note": ""
+  },
+  {
+    "id": "fake_rtf",
+    "type": "rtf",
+    "offset": 3194880,
+    "size": 106,
+    "sha256": "e65d3b138c7c5ea083b98337e3c65fd3bffd2b63c81626314629fdc884c13080",
+    "expected_status": "rejected",
+    "kind": "fake",
+    "note": ""
+  },
+  {
+    "id": "fake_iso_bmff",
+    "type": "mp4",
+    "offset": 3211264,
+    "size": 108,
+    "sha256": "4ed957a08f4de2d8ecad24a9e3356c7729143264a6d5aee8b759bf7b5a7933d3",
+    "expected_status": "rejected",
+    "kind": "fake",
+    "note": ""
+  },
+  {
+    "id": "fake_gzip",
+    "type": "gzip",
+    "offset": 3227648,
+    "size": 103,
+    "sha256": "09f502be0904ff4247d4cedba3d521a51d1cc00ccdba8d19833c5ca290a7bf93",
+    "expected_status": "rejected",
+    "kind": "fake",
+    "note": ""
+  },
+  {
+    "id": "fake_elf",
+    "type": "elf",
+    "offset": 3244032,
+    "size": 104,
+    "sha256": "f1b0a36cec27b90029c4cd36c1f9eb8cd40743ccbdf9e3d2a8773b92e86fdb4c",
+    "expected_status": "rejected",
+    "kind": "fake",
+    "note": ""
+  },
+  {
+    "id": "fake_ogg",
+    "type": "ogg",
+    "offset": 3260416,
+    "size": 104,
+    "sha256": "936015638147de1758f949fef2988324ad698693452d6feadfb0fc51ace7fc1d",
+    "expected_status": "rejected",
+    "kind": "fake",
+    "note": ""
+  },
+  {
+    "id": "fake_midi",
+    "type": "midi",
+    "offset": 3276800,
+    "size": 104,
+    "sha256": "8911d6d1adb8c8ea19598a39a10f90bb687fefe4ad23ae941fff16d9795d8df7",
+    "expected_status": "rejected",
+    "kind": "fake",
+    "note": ""
+  },
+  {
+    "id": "fake_ole2",
+    "type": "doc",
+    "offset": 3293184,
+    "size": 108,
+    "sha256": "d3e647e23a50aab0aa88ced758234e620fa109a5f700dccc42f43b587ae10b32",
+    "expected_status": "rejected",
+    "kind": "fake",
+    "note": ""
+  },
+  {
+    "id": "fake_tiff_le",
+    "type": "tiff",
+    "offset": 3309568,
+    "size": 104,
+    "sha256": "68c481cbe32c978a11a73a4e125f4589a3b5387a08c8f25a16bf741a65bd1988",
+    "expected_status": "rejected",
+    "kind": "fake",
+    "note": ""
+  },
+  {
+    "id": "fake_tiff_be",
+    "type": "tiff",
+    "offset": 3325952,
+    "size": 104,
+    "sha256": "bcf566f66210bb8fb76cd85a2e779bbc93b305c5a7cc0ee17b884f3812b767a5",
+    "expected_status": "rejected",
+    "kind": "fake",
+    "note": ""
+  },
+  {
+    "id": "fake_mp3_id3",
+    "type": "mp3",
+    "offset": 3342336,
+    "size": 103,
+    "sha256": "a7383a467835aa2f7d7920e3a4c88c62041353c49874d9f46f0332af065abe9f",
+    "expected_status": "rejected",
+    "kind": "fake",
+    "note": ""
+  },
+  {
+    "id": "fake_mp3_sync",
+    "type": "mp3",
+    "offset": 3358720,
+    "size": 102,
+    "sha256": "a995216691faa3124ff61151e4b9187d19fe1c1658dc1d5eaf8e4bde020464fb",
+    "expected_status": "rejected",
+    "kind": "fake",
+    "note": ""
+  },
+  {
+    "id": "fake_pe",
+    "type": "exe",
+    "offset": 3375104,
+    "size": 102,
+    "sha256": "6bd7bf68fd40d67871abeb431d1be71ed2006cdf7e56c6ed3dff3be79cd2efcd",
+    "expected_status": "rejected",
+    "kind": "fake",
+    "note": ""
+  },
+  {
+    "id": "png_cut_at_end",
+    "type": "png",
+    "offset": 20970496,
+    "size": 34,
+    "sha256": "df0d4e88fd694d09b25e9385dbcb6b5aa6001ef0d4cb9abcd6215d5771bacf6d",
+    "expected_status": "size_guessed",
+    "kind": "cut_at_image_end",
+    "note": ""
+  }
+]

@@ -1,10 +1,4 @@
-"""Structural validators: inspect carved bytes and return a status string and note.
-
-Rule of thumb:
-  First structural check fails  → REJECTED
-  Later check fails              → CORRUPT
-  Running out of data            → TRUNCATED
-"""
+"""Structural validators: inspect carved bytes and return a status string and note."""
 
 import io
 import struct
@@ -13,7 +7,6 @@ import zlib
 
 from .models import VALID, CORRUPT, TRUNCATED, REJECTED
 from .endfinders import walk_gif_blocks
-
 
 
 def validate_png(data: bytes) -> tuple[str, str]:
@@ -53,12 +46,11 @@ def validate_png(data: bytes) -> tuple[str, str]:
     return TRUNCATED, "IEND chunk not found"
 
 
-
 def validate_jpeg(data: bytes) -> tuple[str, str]:
     if len(data) < 3 or data[:3] != bytes.fromhex("ffd8ff"):
         return REJECTED, "bad JPEG SOI signature"
 
-    i = 2 
+    i = 2
     first_marker = True
 
     while i < len(data):
@@ -72,7 +64,7 @@ def validate_jpeg(data: bytes) -> tuple[str, str]:
         marker = data[i]
         i += 1
 
-        if marker == 0xD9:  
+        if marker == 0xD9:
             return VALID, ""
 
         if marker == 0x01 or 0xD0 <= marker <= 0xD8:
@@ -99,7 +91,7 @@ def validate_jpeg(data: bytes) -> tuple[str, str]:
 
         first_marker = False
 
-        if marker == 0xDA:  
+        if marker == 0xDA:
             i = segment_end
             while i < len(data):
                 if data[i] == 0xFF:
@@ -107,9 +99,9 @@ def validate_jpeg(data: bytes) -> tuple[str, str]:
                         return TRUNCATED, "entropy stream ends mid-escape"
                     nxt = data[i + 1]
                     if nxt == 0x00 or 0xD0 <= nxt <= 0xD7:
-                        i += 2 
+                        i += 2
                     else:
-                        break  
+                        break
                 else:
                     i += 1
         else:
@@ -119,7 +111,6 @@ def validate_jpeg(data: bytes) -> tuple[str, str]:
 
 
 def validate_pdf(data: bytes) -> tuple[str, str]:
-    """Validate PDF: header, obj presence, %%EOF tail, startxref."""
     if not (data.startswith(b"%PDF-1.") or data.startswith(b"%PDF-2.")):
         return REJECTED, "bad PDF header"
     if b"%%EOF" not in data[-1024:]:
@@ -131,9 +122,7 @@ def validate_pdf(data: bytes) -> tuple[str, str]:
     return VALID, ""
 
 
-
 def validate_zip(data: bytes) -> tuple[str, str]:
-    """Validate ZIP: local header sanity, EOCD, zipfile structural check."""
     if len(data) < 4 or data[:4] != b"PK\x03\x04":
         return REJECTED, "bad ZIP signature"
 
@@ -165,15 +154,13 @@ def validate_zip(data: bytes) -> tuple[str, str]:
     return VALID, ""
 
 
-
 def validate_gif(data: bytes) -> tuple[str, str]:
-    """Validate GIF: header version, block walk, trailer."""
     if len(data) < 6 or data[:6] not in (b"GIF87a", b"GIF89a"):
         return REJECTED, "bad GIF header"
     if len(data) < 13:
         return TRUNCATED, "LSD cut off"
 
-    flags = data[6 + 4]  
+    flags = data[6 + 4]
     pos = 13
     if flags & 0x80:
         gct_entries = 2 ** ((flags & 7) + 1)
@@ -189,7 +176,6 @@ def validate_gif(data: bytes) -> tuple[str, str]:
     return TRUNCATED, "GIF data truncated before trailer"
 
 
-
 def validate_bmp(data: bytes) -> tuple[str, str]:
     if len(data) < 2 or data[:2] != b"BM":
         return REJECTED, "bad BMP signature"
@@ -202,8 +188,6 @@ def validate_bmp(data: bytes) -> tuple[str, str]:
     if size < 26 or dib_size not in (12, 40, 108, 124):
         return REJECTED, f"BMP size or DIB header size invalid (size={size}, dib={dib_size})"
 
-    if len(data) < 14:
-        return TRUNCATED, "pixel offset field cut off"
     pixel_offset = struct.unpack("<I", data[10:14])[0]
 
     if pixel_offset >= size:
@@ -213,7 +197,6 @@ def validate_bmp(data: bytes) -> tuple[str, str]:
         return TRUNCATED, "file shorter than size field"
 
     return VALID, ""
-
 
 
 VALIDATORS: dict[str, object] = {

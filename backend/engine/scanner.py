@@ -14,7 +14,6 @@ def find_headers(
     sector_aligned: bool,
     progress: Callable[[int], None] | None = None,
 ) -> list[Hit]:
-
     hits: list[Hit] = []
 
     if not types:
@@ -22,7 +21,7 @@ def find_headers(
 
     longest = longest_magic(types)
     tail = b""
-    pos = 0  
+    pos = 0
 
     with open(path, "rb") as fh:
         while True:

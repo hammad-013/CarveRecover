@@ -4,7 +4,6 @@ import struct
 from .models import EndResult
 
 
-
 def _skip_sub_blocks(f, pos: int, limit: int) -> int:
     while pos < limit:
         f.seek(pos)
@@ -19,7 +18,6 @@ def _skip_sub_blocks(f, pos: int, limit: int) -> int:
     return -1
 
 
-
 def walk_gif_blocks(f, pos: int, limit: int):
     while pos < limit:
         f.seek(pos)
@@ -28,10 +26,10 @@ def walk_gif_blocks(f, pos: int, limit: int):
             return pos, "truncated"
         b = byte[0]
 
-        if b == 0x3b:  
+        if b == 0x3b:
             return pos + 1, "ok"
 
-        elif b == 0x21:  
+        elif b == 0x21:
             pos += 1
             label = f.read(1)
             if not label:
@@ -41,18 +39,17 @@ def walk_gif_blocks(f, pos: int, limit: int):
             if pos < 0:
                 return pos, "truncated"
 
-        elif b == 0x2c:  
+        elif b == 0x2c:
             pos += 1
             desc = f.read(9)
             if len(desc) < 9:
                 return pos, "truncated"
             pos += 9
             local_flags = desc[8]
-           
             if local_flags & 0x80:
                 lct_entries = 2 ** ((local_flags & 7) + 1)
                 pos += 3 * lct_entries
-            pos += 1  
+            pos += 1
             pos = _skip_sub_blocks(f, pos, limit)
             if pos < 0:
                 return pos, "truncated"
@@ -64,7 +61,6 @@ def walk_gif_blocks(f, pos: int, limit: int):
 
 
 def find_forward(f, start: int, pattern: bytes, limit: int, chunk: int = 1 << 20) -> int:
-
     pat_len = len(pattern)
     tail = b""
     pos = start
@@ -84,8 +80,8 @@ def find_forward(f, start: int, pattern: bytes, limit: int, chunk: int = 1 << 20
             abs_idx = base + idx
             if abs_idx + pat_len <= limit:
                 return abs_idx
-            break 
-            idx = buf.find(pattern, idx + 1)  
+            break
+            idx = buf.find(pattern, idx + 1)
 
         pos += len(raw)
 
@@ -98,10 +94,78 @@ def find_forward(f, start: int, pattern: bytes, limit: int, chunk: int = 1 << 20
 
 
 def end_jpeg(f, start: int, limit: int) -> EndResult:
-    idx = find_forward(f, start + 2, b"\xff\xd9", limit)
-    if idx == -1:
+    f.seek(start)
+    sig = f.read(3)
+    if len(sig) < 3 or sig[:2] != b"\xff\xd8":
         return EndResult(limit, False, "max_size")
-    return EndResult(idx + 2, True, "footer")
+
+    pos = start + 2
+
+    while pos < limit:
+        f.seek(pos)
+        raw = f.read(1)
+        if not raw or raw[0] != 0xFF:
+            return EndResult(limit, False, "max_size")
+
+        while True:
+            b = f.read(1)
+            if not b:
+                return EndResult(limit, False, "max_size")
+            if b[0] != 0xFF:
+                break
+
+        marker = b[0]
+        pos = f.tell()
+
+        if marker == 0xD9:
+            return EndResult(pos, True, "footer")
+
+        if marker == 0x01 or 0xD0 <= marker <= 0xD8:
+            continue
+
+        raw_len = f.read(2)
+        if len(raw_len) < 2:
+            return EndResult(limit, False, "max_size")
+        length = struct.unpack(">H", raw_len)[0]
+        if length < 2:
+            return EndResult(limit, False, "max_size")
+
+        segment_end = pos + length
+        if segment_end > limit:
+            return EndResult(limit, False, "max_size")
+
+        if marker == 0xDA:
+            f.seek(segment_end)
+            pos = segment_end
+            while pos < limit:
+                to_read = min(1 << 16, limit - pos)
+                chunk = f.read(to_read)
+                if not chunk:
+                    return EndResult(limit, False, "max_size")
+                i = 0
+                found_marker = False
+                while i < len(chunk):
+                    if chunk[i] == 0xFF:
+                        if i + 1 >= len(chunk):
+                            pos += i
+                            break
+                        nxt = chunk[i + 1]
+                        if nxt == 0x00 or 0xD0 <= nxt <= 0xD7:
+                            i += 2
+                        else:
+                            pos += i
+                            found_marker = True
+                            break
+                    else:
+                        i += 1
+                else:
+                    pos += len(chunk)
+                if found_marker:
+                    break
+        else:
+            pos = segment_end
+
+    return EndResult(limit, False, "max_size")
 
 
 def end_png(f, start: int, limit: int) -> EndResult:
@@ -159,7 +223,7 @@ def end_gif(f, start: int, limit: int) -> EndResult:
     if len(lsd) < 7:
         return EndResult(limit, False, "max_size")
     flags = lsd[4]
-    pos = start + 13  
+    pos = start + 13
 
     if flags & 0x80:
         gct_entries = 2 ** ((flags & 7) + 1)
@@ -169,7 +233,6 @@ def end_gif(f, start: int, limit: int) -> EndResult:
     if result == "ok":
         return EndResult(end_pos, True, "footer")
     return EndResult(limit, False, "max_size")
-
 
 
 END_FINDERS: dict[str, object] = {

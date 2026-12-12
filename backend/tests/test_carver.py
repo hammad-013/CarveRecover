@@ -6,7 +6,7 @@ import pytest
 from engine.carver import build_candidate, carve_candidate
 from engine.models import Candidate, Hit, VALID, REJECTED, SIZE_GUESSED, CORRUPT
 from engine.registry import REGISTRY
-from tests.helpers import tiny_png, write_image
+from tests.helpers import tiny_png, tiny_sqlite, write_image
 
 
 
@@ -75,6 +75,20 @@ def test_damaged_png_is_corrupt(tmp_path):
     with open(img, "rb") as f:
         c = build_candidate(f, hit, ftype, len(png), _make_config())
 
+    assert c.status == CORRUPT
+
+
+def test_corrupt_with_no_known_end_is_still_corrupt_not_size_guessed(tmp_path):
+    data = bytearray(tiny_sqlite())
+    data[18] = 9
+    img = tmp_path / "img.bin"
+    write_image(img, len(data), [(0, bytes(data))])
+    hit = Hit("sqlite", 0)
+    ftype = REGISTRY["sqlite"]
+
+    from engine.models import ScanConfig
+    with open(img, "rb") as f:
+        c = build_candidate(f, hit, ftype, len(data), ScanConfig(types=["sqlite"]))
     assert c.status == CORRUPT
 
 

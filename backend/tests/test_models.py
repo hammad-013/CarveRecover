@@ -3,7 +3,7 @@ import pytest
 from dataclasses import FrozenInstanceError
 from engine.models import (
     VALID, CORRUPT, TRUNCATED, SIZE_GUESSED, REJECTED,
-    FileType, ScanConfig, Hit, EndResult, Candidate, RecoveredFile,
+    FileType, ScanConfig, Hit, EndResult, Candidate, RecoveredFile, Walk,
 )
 
 
@@ -47,8 +47,8 @@ def test_endresult_is_frozen():
 def test_scanconfig_defaults():
     cfg = ScanConfig(types=["jpeg", "png"])
     assert cfg.sector_aligned  is True
-    assert cfg.max_file_size   == 10 * 1024 * 1024   # 10 MiB
-    assert cfg.chunk_size      == 4 * 1024 * 1024    # 4 MiB
+    assert cfg.max_file_size   == 10 * 1024 * 1024
+    assert cfg.chunk_size      == 4 * 1024 * 1024
     assert cfg.max_candidates  == 5000
 
 def test_scanconfig_override():
@@ -68,10 +68,21 @@ def test_filetype_magic_offset_explicit():
 
 def test_candidate_is_mutable():
     c = Candidate("gif", 0, 512, VALID, "", 4)
-    c.status = CORRUPT         
+    c.status = CORRUPT
     assert c.status == CORRUPT
 
 def test_recovered_file_is_mutable():
     r = RecoveredFile("/tmp/out.bin", 512, "abc", "def")
-    r.path = "/tmp/other.bin"   
+    r.path = "/tmp/other.bin"
     assert r.path == "/tmp/other.bin"
+
+
+def test_walk_defaults():
+    w = Walk(100, VALID)
+    assert w.note == ""
+    assert w.certain is True
+
+def test_walk_is_frozen():
+    w = Walk(100, VALID)
+    with pytest.raises(FrozenInstanceError):
+        w.end = 200

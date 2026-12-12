@@ -1,4 +1,4 @@
-
+"""Tests for tests.helpers file builders."""
 from tests.helpers import (
     tiny_png, tiny_bmp, tiny_gif, tiny_jpeg, tiny_pdf, tiny_zip,
 )

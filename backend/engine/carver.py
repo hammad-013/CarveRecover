@@ -6,49 +6,41 @@ from pathlib import Path
 
 from .models import (
     Candidate, FileType, Hit, RecoveredFile, ScanConfig,
-    REJECTED, SIZE_GUESSED,
+    VALID, TRUNCATED, REJECTED, SIZE_GUESSED,
 )
 from .endfinders import END_FINDERS
 from .validators import VALIDATORS
+from .types import CARVER_DEFAULT
 
+IDENTIFIERS: dict[str, object] = {}
 
 
 def _read_range(f, start: int, end: int) -> bytes:
-    """Seek to *start* and read exactly end-start bytes."""
     f.seek(start)
     return f.read(end - start)
 
 
 def build_candidate(f, hit: Hit, ftype: FileType, file_size: int, config: ScanConfig) -> Candidate:
-    """Build a Candidate by running the end-finder and validator for *hit*.
-
-    Steps:
-    1. Compute limit = min(hit.offset + config.max_file_size, file_size).
-    2. Call END_FINDERS[ftype.id] to locate the end of the file.
-    3. Read the byte range from the image.
-    4. Call VALIDATORS[ftype.id] to get (status, note).
-    5. Combine status and end-found flag per the resolution table.
-    """
-    # Step 1
     limit = min(hit.offset + config.max_file_size, file_size)
-
-    # Step 2
     result = END_FINDERS[ftype.id](f, hit.offset, limit)
-
-    # Step 3
     data = _read_range(f, hit.offset, result.end)
-
-    # Step 4
     status, note = VALIDATORS[ftype.id](data)
 
-    # Step 5 
     if status == REJECTED:
-        pass  
-    elif not result.found:
-        status = SIZE_GUESSED
+        file_type = CARVER_DEFAULT.get(ftype.id, ftype.id)
+    else:
+        if not result.found and status in (VALID, TRUNCATED):
+            status = SIZE_GUESSED
+
+        identifier = IDENTIFIERS.get(ftype.id)
+        if identifier is not None:
+            identified = identifier(data)
+            file_type = identified if identified is not None else CARVER_DEFAULT.get(ftype.id, ftype.id)
+        else:
+            file_type = CARVER_DEFAULT.get(ftype.id, ftype.id)
 
     return Candidate(
-        file_type=ftype.id,
+        file_type=file_type,
         start_offset=hit.offset,
         end_offset=result.end,
         status=status,
@@ -57,21 +49,7 @@ def build_candidate(f, hit: Hit, ftype: FileType, file_size: int, config: ScanCo
     )
 
 
-# ---------------------------------------------------------------------------
-# carve_candidate
-# ---------------------------------------------------------------------------
-
-# Never trust a filename from the image. Use a random name and open with 'xb'
-# so an existing file cannot be overwritten.
 def carve_candidate(image_path, candidate: Candidate, out_dir) -> RecoveredFile:
-    """Extract the candidate's byte range from *image_path* into *out_dir*.
-
-    - Opens the image read-only.
-    - Generates a random UUID hex name; never uses anything from the image.
-    - Opens the destination with 'xb' (exclusive create) — raises if it exists.
-    - Copies in 1 MiB pieces, updating sha256 and sha512 hashers per piece.
-    - Raises ValueError if size_bytes <= 0 or the range extends past the image.
-    """
     image_path = Path(image_path)
     out_dir = Path(out_dir)
 
@@ -90,7 +68,7 @@ def carve_candidate(image_path, candidate: Candidate, out_dir) -> RecoveredFile:
     sha256 = hashlib.sha256()
     sha512 = hashlib.sha512()
     total = 0
-    chunk = 1 << 20  # 1 MiB
+    chunk = 1 << 20
 
     with open(image_path, "rb") as src, open(dest, "xb") as dst:
         src.seek(candidate.start_offset)
