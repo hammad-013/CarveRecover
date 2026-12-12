@@ -2,7 +2,7 @@
 import pytest
 
 from engine.pipeline import scan_image
-from engine.models import ScanConfig, VALID
+from engine.models import ScanConfig, VALID, REJECTED
 from tests.helpers import tiny_png, tiny_bmp, tiny_gif, tiny_zip, write_image
 
 
@@ -91,3 +91,23 @@ def test_candidate_cap(tmp_path):
 
     assert len(result.candidates) == 2
     assert result.limit_reached is True
+
+
+def test_rejected_sample_is_capped_and_counted(tmp_path):
+    fakes = [(1024 * i, bytes.fromhex("ffd8ff") + bytes(100)) for i in range(1, 6)]
+    img = write_image(tmp_path / "i.dd", 16384, fakes)
+    r = scan_image(img, ScanConfig(types=["jpeg"], max_rejected=2))
+    assert [c.status for c in r.candidates] == [REJECTED, REJECTED]
+    assert r.rejected_total == 5
+
+def test_zero_cap_keeps_none_but_still_counts(tmp_path):
+    fakes = [(1024 * i, bytes.fromhex("ffd8ff") + bytes(100)) for i in range(1, 6)]
+    img = write_image(tmp_path / "i.dd", 16384, fakes)
+    r = scan_image(img, ScanConfig(types=["jpeg"], max_rejected=0))
+    assert r.candidates == [] and r.rejected_total == 5
+
+def test_fake_header_does_not_swallow_a_real_zip(tmp_path):
+    fake = bytes.fromhex("504b0304") + bytes(100)
+    img = write_image(tmp_path / "i.dd", 16384, [(1024, fake), (4096, tiny_zip())])
+    r = scan_image(img, ScanConfig(types=["zip"]))
+    assert [(c.start_offset, c.status) for c in r.candidates if c.status != REJECTED] == [(4096, VALID)]
