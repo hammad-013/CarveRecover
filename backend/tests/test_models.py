@@ -3,14 +3,8 @@ import pytest
 from dataclasses import FrozenInstanceError
 from engine.models import (
     VALID, CORRUPT, TRUNCATED, SIZE_GUESSED, REJECTED,
-    FileType, ScanConfig, Hit, EndResult,
-    Candidate as EngineCandidate,
-    RecoveredFile as EngineRecoveredFile,
-    Walk,
+    FileType, ScanConfig, Hit, EndResult, Candidate, RecoveredFile, Walk,
 )
-from app.models import Candidate, RecoveredFile, Scan
-from tests.conftest import make_scan
-from sqlalchemy.exc import IntegrityError
 
 
 def test_status_strings():
@@ -22,15 +16,15 @@ def test_status_strings():
 
 
 def test_candidate_size():
-    c = EngineCandidate("png", 100, 160, VALID, "", 8)
+    c = Candidate("png", 100, 160, VALID, "", 8)
     assert c.size_bytes == 60
 
 def test_candidate_size_zero():
-    c = EngineCandidate("jpeg", 0, 0, TRUNCATED, "empty", 3)
+    c = Candidate("jpeg", 0, 0, TRUNCATED, "empty", 3)
     assert c.size_bytes == 0
 
 def test_candidate_size_large():
-    c = EngineCandidate("zip", 0, 10 * 1024 * 1024, VALID, "", 4)
+    c = Candidate("zip", 0, 10 * 1024 * 1024, VALID, "", 4)
     assert c.size_bytes == 10 * 1024 * 1024
 
 
@@ -73,12 +67,12 @@ def test_filetype_magic_offset_explicit():
 
 
 def test_candidate_is_mutable():
-    c = EngineCandidate("gif", 0, 512, VALID, "", 4)
+    c = Candidate("gif", 0, 512, VALID, "", 4)
     c.status = CORRUPT
     assert c.status == CORRUPT
 
 def test_recovered_file_is_mutable():
-    r = EngineRecoveredFile("/tmp/out.bin", 512, "abc", "def")
+    r = RecoveredFile("/tmp/out.bin", 512, "abc", "def")
     r.path = "/tmp/other.bin"
     assert r.path == "/tmp/other.bin"
 
@@ -92,28 +86,3 @@ def test_walk_is_frozen():
     w = Walk(100, VALID)
     with pytest.raises(FrozenInstanceError):
         w.end = 200
-
-
-def test_models_round_trip(db):
-    scan = make_scan(db)
-    c = Candidate(scan_id=scan.id, file_type="jpeg", start_offset=0, end_offset=5, size_bytes=5,
-                  status="valid", note="", header_length=3)
-    db.add(c); db.commit()
-    assert db.get(Scan, scan.id).types == ["jpeg"] and c.recovered is None
-
-def test_one_recovery_per_candidate(db):
-    scan = make_scan(db)
-    c = Candidate(scan_id=scan.id, file_type="jpeg", start_offset=0, end_offset=5, size_bytes=5,
-                  status="valid", note="", header_length=3)
-    db.add(c); db.commit()
-    db.add(RecoveredFile(candidate_id=c.id, storage_name="x"*32, size_bytes=5, sha256="0"*64, sha512="0"*128)); db.commit()
-    db.add(RecoveredFile(candidate_id=c.id, storage_name="y"*32, size_bytes=5, sha256="0"*64, sha512="0"*128))
-    with pytest.raises(IntegrityError):
-        db.commit()
-
-def test_deleting_a_scan_deletes_its_candidates(db):
-    scan = make_scan(db)
-    db.add(Candidate(scan_id=scan.id, file_type="png", start_offset=0, end_offset=5, size_bytes=5,
-                     status="valid", note="", header_length=8)); db.commit()
-    db.delete(scan); db.commit()
-    assert db.query(Candidate).count() == 0

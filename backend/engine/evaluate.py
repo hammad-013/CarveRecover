@@ -74,27 +74,15 @@ def evaluate(candidates: list, truth: list, image_path, types=None) -> dict:
     for e in truth:
         key = (e["type"], e["offset"])
         c = cand_by_key.get(key)
-
-        if e["expected_status"] == "rejected":
-            if c is not None and c.status != "rejected":
+        if c is None:
+            if e["expected_status"] != "rejected":
                 mismatches.append({
                     "id": e["id"],
                     "type": e["type"],
                     "offset": e["offset"],
                     "expected": e["expected_status"],
-                    "got": c.status,
-                    "note": c.note,
+                    "got": "not_found",
                 })
-            continue
-
-        if c is None:
-            mismatches.append({
-                "id": e["id"],
-                "type": e["type"],
-                "offset": e["offset"],
-                "expected": e["expected_status"],
-                "got": "not_found",
-            })
         elif c.status != e["expected_status"]:
             mismatches.append({
                 "id": e["id"],
