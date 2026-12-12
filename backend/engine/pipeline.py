@@ -43,8 +43,9 @@ def scan_image(image_path, config: ScanConfig, progress=None) -> ScanResult:
     )
 
     candidates = []
-    rejected_candidates = []
-    rejected_count = 0
+    rejected_total = 0
+    rejected_kept = 0
+    accepted_count = 0
     limit_reached = False
     covered_until: dict[str, int] = {}
 
@@ -57,9 +58,10 @@ def scan_image(image_path, config: ScanConfig, progress=None) -> ScanResult:
             candidate = build_candidate(f, hit, ftype, file_size, config)
 
             if candidate.status == REJECTED:
-                rejected_count += 1
-                if len(rejected_candidates) < config.max_rejected:
-                    rejected_candidates.append(candidate)
+                rejected_total += 1
+                if rejected_kept < config.max_rejected:
+                    candidates.append(candidate)
+                    rejected_kept += 1
                 continue
 
             if candidate.file_type not in selected_types:
@@ -67,8 +69,9 @@ def scan_image(image_path, config: ScanConfig, progress=None) -> ScanResult:
 
             candidates.append(candidate)
             covered_until[hit.type_id] = candidate.end_offset
+            accepted_count += 1
 
-            if len(candidates) >= config.max_candidates:
+            if accepted_count >= config.max_candidates:
                 limit_reached = True
                 break
 
@@ -83,6 +86,5 @@ def scan_image(image_path, config: ScanConfig, progress=None) -> ScanResult:
         image_size=file_size,
         duration_ms=duration_ms,
         limit_reached=limit_reached,
-        rejected_count=rejected_count,
-        rejected_candidates=rejected_candidates,
+        rejected_total=rejected_total,
     )

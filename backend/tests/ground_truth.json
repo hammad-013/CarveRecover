@@ -64,7 +64,7 @@
     "type": "zip",
     "offset": 114688,
     "size": 295,
-    "sha256": "aa3f135d6a2b1632294bd5108fe548369687b25317a9f58adc078aa3fc43fd01",
+    "sha256": "d4ad9a06176715b32999987dd32400643e83f2f9a23059c699b362dea5d9105e",
     "expected_status": "valid",
     "kind": "valid",
     "note": ""
@@ -154,7 +154,7 @@
     "type": "docx",
     "offset": 2195456,
     "size": 248,
-    "sha256": "4b936dca808fe78fc880d7f5c35de81786e4530d7e1226ce5b90b4e624c44aa1",
+    "sha256": "c1b02518d0346c9c287e0be3c44e314d202e9d481656fba5ad05087fbb338de8",
     "expected_status": "valid",
     "kind": "valid",
     "note": ""
@@ -164,7 +164,7 @@
     "type": "xlsx",
     "offset": 2211840,
     "size": 244,
-    "sha256": "83cf9c492368bcfdd4f6da45b0195f08b909e397abee7835f82cebd7f0613d66",
+    "sha256": "47e56e6ac304e8c29ddc3692836e9eb8ca1534e38374cc8da3b4139f097f9231",
     "expected_status": "valid",
     "kind": "valid",
     "note": ""
@@ -174,7 +174,7 @@
     "type": "pptx",
     "offset": 2228224,
     "size": 254,
-    "sha256": "ceee6077f0bae9dca26a90bc1d9cc1cebb9b616c477f649e8850aab78c3b24c5",
+    "sha256": "e5315e744d133961fb972dbb03802b45cd82510e0eb9ed3e4d96254903f078c7",
     "expected_status": "valid",
     "kind": "valid",
     "note": ""
@@ -184,7 +184,7 @@
     "type": "odt",
     "offset": 2244608,
     "size": 252,
-    "sha256": "686f09c185d29033258b70ad325f1276c3ee87c7f1cc5428df974a97ef008f73",
+    "sha256": "9633985d75effed48769d02415fe0096c505e0151b77946a0bc573adae5756ab",
     "expected_status": "valid",
     "kind": "valid",
     "note": ""
@@ -194,7 +194,7 @@
     "type": "jar",
     "offset": 2260992,
     "size": 159,
-    "sha256": "98cd9ad50befa376e186f0757143d8da0fb745140d6ff5cd660a98f352e0bb60",
+    "sha256": "7221dbc65fe4267f4c64531b96b155cbba74d15d902befc988626ea5b5f16380",
     "expected_status": "valid",
     "kind": "valid",
     "note": ""
@@ -204,7 +204,7 @@
     "type": "apk",
     "offset": 2277376,
     "size": 353,
-    "sha256": "be52a09761c9d47156caed9f8a8c417ab33da4ae44d2825e1479f0e7cfc5ed34",
+    "sha256": "43b35832a66cf4e7b255fc73841fca6a879bd646c277ea58583947ea214f294b",
     "expected_status": "valid",
     "kind": "valid",
     "note": ""
@@ -364,7 +364,7 @@
     "type": "zip",
     "offset": 180224,
     "size": 295,
-    "sha256": "52bceb040794b31a6ec92854cb8384fafb8982f0dc77cfa5f9738a4aa6fe3bdd",
+    "sha256": "8a1d9b9a8eb165c6c07a7712d0aa942f11d7b8801a4c99c3f84e34b2b0ecd354",
     "expected_status": "corrupt",
     "kind": "corrupt",
     "note": ""

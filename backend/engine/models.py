@@ -1,4 +1,4 @@
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 VALID, CORRUPT, TRUNCATED, SIZE_GUESSED, REJECTED = (
     "valid", "corrupt", "truncated", "size_guessed", "rejected"
@@ -22,7 +22,7 @@ class ScanConfig:
     max_file_size: int = 10 * 1024 * 1024
     chunk_size: int = 4 * 1024 * 1024
     max_candidates: int = 5000
-    max_rejected: int = 100
+    max_rejected: int = 50
 
 
 @dataclass(frozen=True)
@@ -67,8 +67,7 @@ class ScanResult:
     image_size: int
     duration_ms: float
     limit_reached: bool
-    rejected_count: int = 0
-    rejected_candidates: list = field(default_factory=list)
+    rejected_total: int = 0
 
 @dataclass(frozen=True)
 class Walk:
