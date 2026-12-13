@@ -63,11 +63,11 @@ export default function Results() {
 
   function fetchSubs(cancelled) {
     getCandidates(id)
-      .then(c => { if (!cancelled) { setCandidates(c); setCandLoad(false) } })
+      .then(c => { if (!cancelled) { setCandidates(c); setCandErr(null); setCandLoad(false) } })
       .catch(e => { if (!cancelled) { setCandErr(e);   setCandLoad(false) } })
 
     getEntropy(id)
-      .then(e => { if (!cancelled) { setEntropy(e);   setEntLoad(false) } })
+      .then(e => { if (!cancelled) { setEntropy(e);   setEntErr(null); setEntLoad(false) } })
       .catch(e => { if (!cancelled) { setEntErr(e);   setEntLoad(false) } })
   }
 
@@ -153,6 +153,7 @@ export default function Results() {
 
   const showIntegrity = image?.sha256_after != null
   const hashMatch     = image?.sha256_before === image?.sha256_after
+  const rejectedTotal = scan.rejected_total ?? counts.rejected
 
   return (
     <div style={{ paddingTop: '32px', paddingBottom: '48px' }}>
@@ -166,11 +167,13 @@ export default function Results() {
         </span>
       </div>
 
-      {scan.status === 'running' && (
+      {(scan.status === 'running' || scan.status === 'finished') && (
         <div style={{ marginTop: '10px' }}>
           <ProgressLine progress={scan.progress} />
           <p style={{ margin: '6px 0 0', fontSize: '13px', color: 'var(--color-muted)' }}>
-            {formatBytes(scan.bytes_scanned)} of {formatBytes(scan.total_bytes)} scanned
+            {scan.status === 'finished'
+              ? 'Scan complete'
+              : `${formatBytes(scan.bytes_scanned)} of ${formatBytes(scan.total_bytes)} scanned`}
           </p>
         </div>
       )}
@@ -217,6 +220,11 @@ export default function Results() {
               {' '}{counts.truncated} truncated,
               {' '}{counts.size_guessed} size guessed,
               {' '}{counts.rejected} rejected
+              {rejectedTotal > counts.rejected && (
+                <span style={{ color: 'var(--color-muted)' }}>
+                  {' '}(showing {counts.rejected.toLocaleString()} of {rejectedTotal.toLocaleString()})
+                </span>
+              )}
             </p>
 
             {showIntegrity && (
@@ -245,6 +253,7 @@ export default function Results() {
             selectedId={selectedId}
             onSelect={setSelectedId}
             recoveredMap={recoveredMap}
+            rejectedTotal={rejectedTotal}
             onRecover={handleRecover}
           />
         )}

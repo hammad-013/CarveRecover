@@ -12,7 +12,7 @@ function filterLabel(f) {
   return f.charAt(0).toUpperCase() + f.slice(1)
 }
 
-export default function CandidateTable({ candidates, selectedId, onSelect, recoveredMap, onRecover }) {
+export default function CandidateTable({ candidates, selectedId, onSelect, recoveredMap, rejectedTotal, onRecover }) {
   const [filter,     setFilter]     = useState('all')
   const [sortKey,    setSortKey]    = useState('start_offset')
   const [sortAsc,    setSortAsc]    = useState(true)
@@ -47,7 +47,7 @@ export default function CandidateTable({ candidates, selectedId, onSelect, recov
   return (
     <div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px', flexWrap: 'wrap', gap: '8px' }}>
-        <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', alignItems: 'center' }}>
           {FILTERS.map(f => (
             <button key={f} type="button" onClick={() => setFilter(f)} style={{
               fontSize: '13px', padding: '2px 8px', background: 'transparent', border: 'none',
@@ -59,6 +59,11 @@ export default function CandidateTable({ candidates, selectedId, onSelect, recov
               {filterLabel(f)}
             </button>
           ))}
+          {filter === 'rejected' && (
+            <span style={{ fontSize: '12px', color: 'var(--color-muted)' }}>
+              showing {filtered.length.toLocaleString()} of {(rejectedTotal ?? filtered.length).toLocaleString()} rejected
+            </span>
+          )}
         </div>
         <button type="button" className="btn-ghost" onClick={handleRecoverAllValid}
           disabled={recovering} style={{ fontSize: '12px' }}>
