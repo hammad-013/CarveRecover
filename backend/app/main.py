@@ -13,6 +13,8 @@ from .models import Scan
 from .routers.health import router as health_router
 from .routers.filetypes import router as filetypes_router
 from .routers.images import router as images_router
+from .routers.scans import router as scans_router
+from .routers.recover import router as recover_router
 
 _OVERHEAD = 1 << 20  
 
@@ -66,5 +68,7 @@ def create_app(settings: Settings | None = None,
     app.include_router(health_router, prefix="/api/v1")
     app.include_router(filetypes_router, prefix="/api/v1")
     app.include_router(images_router, prefix="/api/v1")
+    app.include_router(scans_router, prefix="/api/v1")
+    app.include_router(recover_router, prefix="/api/v1")
 
     return app

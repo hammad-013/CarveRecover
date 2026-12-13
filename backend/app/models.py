@@ -67,6 +67,11 @@ class Scan(Base):
         back_populates="scan", cascade="all, delete-orphan"
     )
 
+    image: Mapped["EvidenceImage"] = relationship(
+        foreign_keys=[image_id],
+        lazy="select",
+    )
+
     @validates("error")
     def _truncate_error(self, key, value):
         return _truncate(value)

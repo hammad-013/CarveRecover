@@ -16,6 +16,24 @@ from tests.helpers import (
 )
 
 
+API = "/api/v1"
+ALL = ["jpeg", "png", "pdf", "zip", "gif", "bmp"]
+
+
+def upload(client, data, name="img.dd"):
+    return client.post(f"{API}/images", files={"file": (name, data, "application/octet-stream")})
+
+
+def sample_image():
+    data = bytearray(65536)
+    for off, blob in [(1024, tiny_png()), (8192, tiny_bmp()), (16384, tiny_zip()), (32768, tiny_gif())]:
+        data[off:off + len(blob)] = blob
+    return bytes(data)
+
+
+def start_scan(client, image_id, types=ALL):
+    return client.post(f"{API}/images/{image_id}/scans", json={"types": types})
+
 
 def test_integration_recall_and_precision():
     from tools.make_test_image import build_image
@@ -186,3 +204,16 @@ def test_improvement_jpeg_thumbnail(tmp_path):
         "thumbnail FF D9 was used as the end (improvement not active)"
     )
     assert c.status == VALID, f"status={c.status!r} note={c.note!r}"
+
+
+def test_non_integer_id_is_422(client):
+    r = client.get(f"{API}/images/abc")
+    assert r.status_code == 422 and isinstance(r.json()["detail"], str)
+
+def test_responses_do_not_leak_storage_names(client, settings):
+    img = upload(client, sample_image()).json()
+    scan_id = start_scan(client, img["id"]).json()["scan_id"]
+    bodies = [client.get(f"{API}/images/{img['id']}").text,
+              client.get(f"{API}/scans/{scan_id}").text,
+              client.get(f"{API}/scans/{scan_id}/candidates").text]
+    assert all("stored_name" not in b and "storage" not in b for b in bodies)

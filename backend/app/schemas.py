@@ -31,7 +31,6 @@ class ImageOut(BaseModel):
 
     id: int
     filename: str
-    stored_name: str
     size_bytes: int
     sha256_before: str
     sha256_after: Optional[str]
@@ -71,14 +70,19 @@ class CandidateOut(BaseModel):
     status: str
     note: str
     header_length: int
+    sha256: Optional[str] = None
+    sha512: Optional[str] = None
+    recovered_id: Optional[int] = None
 
 
 class HexOut(BaseModel):
     offset: int
-    rows: list[dict]
+    length: int
+    hex: str
 
 
 class EntropyOut(BaseModel):
+    block_size: int
     values: list[float]
 
 
@@ -87,7 +91,6 @@ class RecoverOut(BaseModel):
 
     id: int
     candidate_id: int
-    storage_name: str
     size_bytes: int
     sha256: str
     sha512: str
