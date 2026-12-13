@@ -2,9 +2,11 @@ import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
+from starlette.testclient import TestClient
 
 from app.config import Settings
 from app.db import Base
+from app.main import create_app
 from app.models import EvidenceImage, Scan
 
 
@@ -35,3 +37,12 @@ def make_scan(db):
                 max_file_size=1024, total_bytes=10)
     db.add(scan); db.commit()
     return scan
+
+
+@pytest.fixture
+def client(settings, db_engine):
+    factory = sessionmaker(bind=db_engine, expire_on_commit=False)
+    app = create_app(settings, factory)
+    with TestClient(app) as c:
+        c.session_factory = factory
+        yield c
