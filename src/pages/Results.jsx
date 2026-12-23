@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from 'react'
 import { useParams }    from 'react-router-dom'
-import { getScan, getImage, getCandidates, getEntropy, recoverCandidate } from '../api.js'
+import { getScan, getImage, getCandidates, getEntropy, recoverCandidate, buildDownloadUrl } from '../api.js'
 import { formatBytes, formatOffset } from '../lib/format.js'
 import ProgressLine    from '../components/ProgressLine.jsx'
+import PipelineDiagram from '../components/PipelineDiagram.jsx'
 import DiskMap         from '../components/DiskMap.jsx'
 import EntropyStrip    from '../components/EntropyStrip.jsx'
 import CandidateTable  from '../components/CandidateTable.jsx'
@@ -10,6 +11,14 @@ import StatusLabel     from '../components/StatusLabel.jsx'
 import HashText        from '../components/HashText.jsx'
 import HexViewer       from '../components/HexViewer.jsx'
 import ReportPanel     from '../components/ReportPanel.jsx'
+
+const PREVIEW_MIME = {
+  jpeg: 'image/jpeg',
+  png:  'image/png',
+  gif:  'image/gif',
+  bmp:  'image/bmp',
+  webp: 'image/webp',
+}
 
 // Helpers 
 
@@ -36,6 +45,26 @@ function summarise(candidates) {
   }
   return counts
 }
+
+function activePipelineStep(scan) {
+  if (!scan) return 1
+  if (scan.status === 'finished') return 8
+  const p = scan.progress ?? 0
+  if (p < 0.05) return 1
+  if (p < 0.7) return 2
+  if (p < 0.85) return 3
+  if (p < 0.95) return 5
+  return 6
+}
+
+function resolveRecovered(c, recoveredMap) {
+  const local = recoveredMap.get(c.id)
+  if (local) return local
+  if (c.recovered_id != null) {
+    return { recovered_id: c.recovered_id, sha256: c.sha256, sha512: c.sha512 }
+  }
+  return null
+}
  
 export default function Results() {
   const { scanId } = useParams()
@@ -56,23 +85,35 @@ export default function Results() {
   const [entErr,      setEntErr]    = useState(null)
 
   const [recoveredMap, setRecoveredMap] = useState(new Map())
+  const [recoverErr,   setRecoverErr]   = useState(null)
 
   const [selectedId, setSelectedId] = useState(null)
+  const [showRejected, setShowRejected] = useState(false)
 
   const intervalRef = useRef(null)
 
-  function fetchSubs(cancelled) {
-    getCandidates(id)
-      .then(c => { if (!cancelled) { setCandidates(c); setCandErr(null); setCandLoad(false) } })
-      .catch(e => { if (!cancelled) { setCandErr(e);   setCandLoad(false) } })
-
-    getEntropy(id)
-      .then(e => { if (!cancelled) { setEntropy(e);   setEntErr(null); setEntLoad(false) } })
-      .catch(e => { if (!cancelled) { setEntErr(e);   setEntLoad(false) } })
-  }
-
   useEffect(() => {
     let cancelled = false
+
+    function fetchSubs() {
+      getCandidates(id)
+        .then(c => { if (!cancelled) { setCandidates(c); setCandErr(null); setCandLoad(false) } })
+        .catch(e => { if (!cancelled) { setCandErr(e);   setCandLoad(false) } })
+
+      getEntropy(id)
+        .then(e => { if (!cancelled) { setEntropy(e);   setEntErr(null); setEntLoad(false) } })
+        .catch(e => {
+          if (!cancelled) {
+            if (e?.status === 409) {
+              setEntropy(null)
+              setEntErr(null)
+            } else {
+              setEntErr(e)
+            }
+            setEntLoad(false)
+          }
+        })
+    }
 
     async function load() {
       try {
@@ -83,7 +124,7 @@ export default function Results() {
 
         getImage(s.image_id).then(img => { if (!cancelled) setImage(img) })
 
-        fetchSubs(cancelled)
+        fetchSubs()
 
         if (s.status === 'finished' || s.status === 'failed') return
       } catch (err) {
@@ -96,7 +137,7 @@ export default function Results() {
           const s = await getScan(id)
           if (cancelled) return
           setScan(s)
-          fetchSubs(cancelled)
+          fetchSubs()
 
           if (s.status === 'finished' || s.status === 'failed') {
             clearInterval(intervalRef.current)
@@ -117,9 +158,10 @@ export default function Results() {
         intervalRef.current = null
       }
     }
-  }, [id]) 
+  }, [id])
 
   async function handleRecover(candidateId) {
+    setRecoverErr(null)
     try {
       const result = await recoverCandidate(candidateId)
       setRecoveredMap(prev => {
@@ -127,7 +169,8 @@ export default function Results() {
         next.set(candidateId, result)
         return next
       })
-    } catch {
+    } catch (err) {
+      setRecoverErr(err)
     }
   }
 
@@ -167,15 +210,23 @@ export default function Results() {
         </span>
       </div>
 
-      {(scan.status === 'running' || scan.status === 'finished') && (
+      {(scan.status === 'running' || scan.status === 'finished' || scan.status === 'failed') && (
         <div style={{ marginTop: '10px' }}>
-          <ProgressLine progress={scan.progress} />
-          <p style={{ margin: '6px 0 0', fontSize: '13px', color: 'var(--color-muted)' }}>
-            {scan.status === 'finished'
-              ? 'Scan complete'
-              : `${formatBytes(scan.bytes_scanned)} of ${formatBytes(scan.total_bytes)} scanned`}
-          </p>
+          <ProgressLine
+            progress={scan.progress}
+            bytesScanned={scan.bytes_scanned}
+            totalBytes={scan.total_bytes}
+            status={scan.status}
+            error={scan.error}
+          />
         </div>
+      )}
+
+      {scan.status === 'running' && (
+        <Section>
+          <p className="section-heading" style={{ marginBottom: '10px' }}>Pipeline progress</p>
+          <PipelineDiagram activeStep={activePipelineStep(scan)} />
+        </Section>
       )}
 
       <Section>
@@ -190,6 +241,10 @@ export default function Results() {
             imageSize={imageSize}
             selectedId={selectedId}
             onSelect={setSelectedId}
+            bytesScanned={scan.status === 'running' ? scan.bytes_scanned : null}
+            showRejected={showRejected}
+            onToggleRejected={() => setShowRejected(v => !v)}
+            rejectedTotal={rejectedTotal}
           />
         )}
       </Section>
@@ -243,6 +298,11 @@ export default function Results() {
 
       <Section>
         <p className="section-heading" style={{ marginBottom: '10px' }}>Candidates</p>
+        {recoverErr && (
+          <p style={{ margin: '0 0 10px', fontSize: '13px', color: 'var(--color-corrupt)' }}>
+            Recover failed: {String(recoverErr?.detail ?? recoverErr)} ({recoverErr?.status ?? '—'})
+          </p>
+        )}
         {candLoad ? (
           <LoadingText text="Loading candidates…" />
         ) : candErr ? (
@@ -265,8 +325,9 @@ export default function Results() {
         ) : selected ? (
           <SelectedPanel
             candidate={selected}
-            recovered={recoveredMap.get(selected.id)}
+            recovered={resolveRecovered(selected, recoveredMap)}
             imageId={scan.image_id}
+            imageSize={imageSize}
           />
         ) : (
           <p style={{ fontSize: '13px', color: 'var(--color-muted)', margin: 0 }}>
@@ -283,14 +344,128 @@ export default function Results() {
   )
 }
 
-function SelectedPanel({ candidate: c, recovered, imageId }) {
+function ImageThumbnail({ fileType, recoveredId }) {
+  const [url, setUrl] = useState(null)
+  const [failed, setFailed] = useState(false)
+  const mime = PREVIEW_MIME[fileType]
+
+  useEffect(() => {
+    if (!mime || recoveredId == null) return
+    let active = true
+    let objectUrl = null
+
+    fetch(buildDownloadUrl(recoveredId), { credentials: 'include' })
+      .then(res => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        return res.arrayBuffer()
+      })
+      .then(buf => {
+        if (!active) return
+        objectUrl = URL.createObjectURL(new Blob([buf], { type: mime }))
+        setUrl(objectUrl)
+        setFailed(false)
+      })
+      .catch(() => {
+        if (active) setFailed(true)
+      })
+
+    return () => {
+      active = false
+      if (objectUrl) URL.revokeObjectURL(objectUrl)
+    }
+  }, [mime, recoveredId])
+
+  if (!mime || recoveredId == null) return null
+  if (failed) {
+    return (
+      <p style={{ margin: '0 0 16px', fontSize: '12px', color: 'var(--color-muted)' }}>
+        Thumbnail preview unavailable.
+      </p>
+    )
+  }
+  if (!url) return null
+
+  return (
+    <div style={{ marginBottom: '16px' }}>
+      <p className="section-heading" style={{ marginBottom: '6px' }}>Thumbnail preview</p>
+      <div style={{
+        display: 'inline-block',
+        border: '1px solid var(--color-line)',
+        borderRadius: '3px',
+        padding: '6px',
+        background: 'var(--color-surface)',
+      }}>
+        <img
+          src={url}
+          alt={`Recovered ${fileType} preview`}
+          onError={() => setFailed(true)}
+          style={{ display: 'block', maxWidth: '240px', maxHeight: '180px', objectFit: 'contain' }}
+        />
+      </div>
+      <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'var(--color-muted)' }}>
+        Rendered client-side from validated image bytes; downloads remain application/octet-stream attachments.
+      </p>
+    </div>
+  )
+}
+
+function HashVerifyBox({ actualHash }) {
+  const [expected, setExpected] = useState('')
+  const clean = expected.trim().toLowerCase()
+  const actual = (actualHash || '').trim().toLowerCase()
+  const isFullHex = /^[0-9a-f]{64}$/.test(clean)
+  const matches = isFullHex && clean === actual
+
+  return (
+    <div style={{
+      marginBottom: '16px',
+      padding: '12px 14px',
+      background: 'var(--color-paper)',
+      border: '1px solid var(--color-line)',
+      borderRadius: '6px',
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '6px',
+    }}>
+      <label style={{ fontSize: '12px', fontWeight: 600, color: 'var(--color-ink)' }}>
+        Verify against known original SHA-256
+      </label>
+      <input
+        type="text"
+        value={expected}
+        onChange={e => setExpected(e.target.value)}
+        placeholder="Paste 64-character SHA-256 digest…"
+        className="mono"
+        style={{ width: '100%', fontSize: '12px', padding: '6px 8px' }}
+      />
+      {clean.length > 0 && (
+        <div style={{ fontSize: '12.5px' }}>
+          {!isFullHex ? (
+            <span style={{ color: 'var(--color-muted)' }}>
+              Enter a full 64-character hex SHA-256 hash ({clean.length}/64).
+            </span>
+          ) : matches ? (
+            <span style={{ color: 'var(--color-valid)', fontWeight: 600 }}>
+              ✓ MATCH — recovered bytes match the known original exactly.
+            </span>
+          ) : (
+            <span style={{ color: 'var(--color-corrupt)', fontWeight: 600 }}>
+              ✗ MISMATCH — recovered bytes differ from the provided hash.
+            </span>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function SelectedPanel({ candidate: c, recovered, imageId, imageSize }) {
   const rows = [
     { label: 'Type',         value: c.file_type },
-    { label: 'Start offset', value: formatOffset(c.start_offset) },
-    { label: 'End offset',   value: formatOffset(c.end_offset) },
+    { label: 'Start offset', value: <span className="mono">{formatOffset(c.start_offset)}</span> },
+    { label: 'End offset',   value: <span className="mono">{formatOffset(c.end_offset)}</span> },
     { label: 'Size',         value: formatBytes(c.size_bytes) },
     { label: 'Status',       value: <StatusLabel status={c.status} /> },
-    { label: 'Note',         value: c.note || '—' },
   ]
 
   return (
@@ -316,6 +491,14 @@ function SelectedPanel({ candidate: c, recovered, imageId }) {
         </tbody>
       </table>
 
+      {recovered?.sha256 && (
+        <HashVerifyBox key={c.id} actualHash={recovered.sha256} />
+      )}
+
+      {c.status === 'valid' && recovered?.recovered_id != null && (
+        <ImageThumbnail fileType={c.file_type} recoveredId={recovered.recovered_id} />
+      )}
+
       <div style={{
         border:       '1px solid var(--color-line)',
         borderRadius: '3px',
@@ -325,9 +508,8 @@ function SelectedPanel({ candidate: c, recovered, imageId }) {
       }}>
         <HexViewer
           imageId={imageId}
-          offset={c.start_offset}
-          length={256}
-          headerLength={c.header_length}
+          imageSize={imageSize}
+          candidate={c}
         />
       </div>
     </div>

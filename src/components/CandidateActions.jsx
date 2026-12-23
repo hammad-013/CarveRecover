@@ -1,6 +1,6 @@
 import { buildDownloadUrl } from '../api.js'
 
-export default function CandidateActions({ recovered, onViewHex, onRecover }) {
+export default function CandidateActions({ recovered, rejected = false, onViewHex, onRecover }) {
   return (
     <div style={{ display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'nowrap' }}>
       <button type="button" className="btn-ghost"
@@ -10,7 +10,7 @@ export default function CandidateActions({ recovered, onViewHex, onRecover }) {
       </button>
 
       <button type="button" className="btn-ghost"
-        disabled={!!recovered}
+        disabled={!!recovered || rejected}
         onClick={e => { e.stopPropagation(); onRecover() }}
         style={{ fontSize: '12px', padding: '2px 6px' }}>
         Recover

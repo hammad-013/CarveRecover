@@ -2,7 +2,7 @@ import { useState } from 'react'
 import StatusLabel      from './StatusLabel.jsx'
 import HashText         from './HashText.jsx'
 import CandidateActions from './CandidateActions.jsx'
-import { formatBytes, formatOffsetHex } from '../lib/format.js'
+import { formatBytes, formatOffset } from '../lib/format.js'
 
 const FILTERS = ['all', 'valid', 'corrupt', 'truncated', 'size_guessed', 'rejected']
 
@@ -10,6 +10,15 @@ function filterLabel(f) {
   if (f === 'all')          return 'All'
   if (f === 'size_guessed') return 'Size guessed'
   return f.charAt(0).toUpperCase() + f.slice(1)
+}
+
+function getRecovered(c, recoveredMap) {
+  const local = recoveredMap.get(c.id)
+  if (local) return local
+  if (c.recovered_id != null) {
+    return { recovered_id: c.recovered_id, sha256: c.sha256, sha512: c.sha512 }
+  }
+  return null
 }
 
 export default function CandidateTable({ candidates, selectedId, onSelect, recoveredMap, rejectedTotal, onRecover }) {
@@ -36,7 +45,7 @@ export default function CandidateTable({ candidates, selectedId, onSelect, recov
 
   async function handleRecoverAllValid() {
     setRecovering(true)
-    for (const c of candidates.filter(c => c.status === 'valid' && !recoveredMap.has(c.id))) {
+    for (const c of candidates.filter(c => c.status === 'valid' && !getRecovered(c, recoveredMap))) {
       await onRecover(c.id)
     }
     setRecovering(false)
@@ -85,14 +94,13 @@ export default function CandidateTable({ candidates, selectedId, onSelect, recov
                 <th className="col-header" style={{ ...thStyle, cursor: 'pointer', userSelect: 'none' }}
                   onClick={() => toggleSort('size_bytes')}>Size{sortIcon('size_bytes')}</th>
                 <th className="col-header" style={thStyle}>Status</th>
-                <th className="col-header" style={{ ...thStyle, minWidth: '160px' }}>Note</th>
                 <th className="col-header" style={thStyle}>SHA-256</th>
                 <th className="col-header" style={thStyle}>Actions</th>
               </tr>
             </thead>
             <tbody>
               {sorted.map((c, idx) => {
-                const recovered  = recoveredMap.get(c.id)
+                const recovered  = getRecovered(c, recoveredMap)
                 const isSelected = c.id === selectedId
                 return (
                   <tr key={c.id} className={isSelected ? 'selected' : ''}
@@ -101,16 +109,13 @@ export default function CandidateTable({ candidates, selectedId, onSelect, recov
                     <td style={{ fontFamily: 'ui-monospace, monospace', fontSize: '13px' }}>{c.file_type}</td>
                     <td style={{ fontFamily: 'ui-monospace, monospace', fontSize: '13px', whiteSpace: 'nowrap' }}
                       title={String(c.start_offset)}>
-                      {formatOffsetHex(c.start_offset)}
+                      {formatOffset(c.start_offset)}
                     </td>
                     <td style={{ whiteSpace: 'nowrap' }}>{formatBytes(c.size_bytes)}</td>
                     <td><StatusLabel status={c.status} /></td>
-                    <td style={{ fontSize: '12px', color: 'var(--color-muted)', maxWidth: '240px', whiteSpace: 'normal', lineHeight: 1.4 }}>
-                      {c.note || '—'}
-                    </td>
                     <td><HashText hash={recovered?.sha256 ?? null} /></td>
                     <td>
-                      <CandidateActions recovered={recovered}
+                      <CandidateActions recovered={recovered} rejected={c.status === 'rejected'}
                         onViewHex={() => onSelect(c.id)} onRecover={() => onRecover(c.id)} />
                     </td>
                   </tr>

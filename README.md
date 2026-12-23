@@ -31,11 +31,48 @@ simulate a scan without any backend.
 ```bash
 # From the repo root
 npm install
-VITE_USE_MOCK=true npm run dev
+npm run dev:mock
 ```
 
-Open http://localhost:5173. The Scan, Results, Diagrams, and Tests pages all
-work against static fixtures. No PostgreSQL, no Python, no network calls.
+Open http://localhost:5173. The Scan, Results and Diagrams pages all work
+against fixtures. No PostgreSQL, no Python, no network calls.
+
+`npm run dev` (no env var) starts Vite in **real** mode and expects the
+FastAPI server on port 8000. If it is down, the Scan page shows a warning and
+falls back to the built-in type list instead of dead-ending with a 502.
+Use `npm run dev:mock` / `npm run dev:api` to make the mode explicit.
+
+Stress mode (mock only) renders a 100 MB image, 5000 candidates and 25,600
+entropy values; the disk map buckets them into a bounded number of elements:
+
+```bash
+VITE_USE_MOCK=true VITE_STRESS=true npm run dev
+```
+
+---
+
+## Quick start — Docker (one command)
+
+Runs the built React frontend, FastAPI backend, Alembic migrations, and an
+isolated PostgreSQL container without interfering with any local PostgreSQL on
+port 5432 or local dev server on port 8000:
+
+```bash
+docker compose up --build
+```
+
+Open **http://localhost:8080**. To use a different host port or strong DB
+password:
+
+```bash
+CARVE_PORT=9000 POSTGRES_PASSWORD=mysecret docker compose up --build -d
+```
+
+Stop and remove containers (volumes keep uploaded evidence and DB rows):
+
+```bash
+docker compose down
+```
 
 ---
 
@@ -51,15 +88,31 @@ cd CarveRecover
 npm install
 ```
 
-### 2. Create the PostgreSQL role and database
+### 2. Install and configure local PostgreSQL (no Docker)
 
-Log in as the admin user (usually `postgres`):
+CarveRecover connects to a local PostgreSQL instance on `localhost:5432` by default.
+Docker is **not** required or touched.
+
+**Arch / Archcraft:**
+```bash
+sudo pacman -S postgresql
+sudo -u postgres initdb -D /var/lib/postgres/data
+sudo systemctl enable --now postgresql
+```
+
+**Debian / Ubuntu:**
+```bash
+sudo apt install postgresql postgresql-contrib
+sudo systemctl enable --now postgresql
+```
+
+Then log in as the admin user (usually `postgres`):
 
 ```bash
 sudo -u postgres psql
 ```
 
-Then run:
+And create the role and database:
 
 ```sql
 CREATE USER carve WITH PASSWORD 'carve';
@@ -91,8 +144,14 @@ export CARVE_DATABASE_URL="postgresql+psycopg://carve:carve@localhost:5432/carve
 $env:CARVE_DATABASE_URL="postgresql+psycopg://carve:carve@localhost:5432/carverecover"
 ```
 
-Every setting has a default in `backend/app/config.py`. To override any of
-them, copy `backend/.env.example` to `backend/.env` and edit.
+Every setting has a default in `backend/app/config.py`. Both the API server and
+Alembic automatically load `backend/.env` if present (without overriding existing
+environment variables), so you can simply copy `backend/.env.example` to
+`backend/.env` and edit it:
+
+```bash
+cp .env.example .env
+```
 
 ### 5. Run the database migrations
 
@@ -143,3 +202,33 @@ Browser  ──HTTP──>  Vite dev server (5173)
                        ▼
                 carving engine (backend/engine/)
 ```
+
+---
+
+## Visual components reference
+
+All components live in `src/components/`, use only the design tokens in
+`src/index.css`, and render every API string as text. Pure helpers live in
+`src/lib/format.js` (`formatBytes`, `formatOffset`, `parseOffset`,
+`hexToRows`) and `src/lib/visual.js` (`entropyToGray`, `summarizeEntropy`,
+`bucketCandidates`). Check them without a browser:
+
+```bash
+npm run check-helpers
+```
+
+| Component | Props | What it renders |
+|---|---|---|
+| `DiskMap` | `candidates`, `imageSize`, `selectedId`, `onSelect(id)`, `bytesScanned?`, `showRejected`, `onToggleRejected?`, `rejectedTotal?` | Full-width 32 px bar. Candidates are bucketed to pixels (`bucketCandidates`) so 5000 candidates stay under ~600 DOM nodes. ResizeObserver-driven width, keyboard navigation (arrows/Home/End), pointer tooltip, click cycles within a merged bucket, scanning overlay while `bytesScanned < imageSize`, legend with per-status counts and a rejected toggle. |
+| `EntropyStrip` | `values`, `blockSize`, `imageSize` | 12 px canvas strip scaled for devicePixelRatio; grayscale via `entropyToGray`; hover tooltip with the byte range and value; two muted summary lines from `summarizeEntropy`; "No entropy data" empty state. |
+| `ProgressLine` | `progress`, `bytesScanned?`, `totalBytes?`, `status?`, `error?` | 2 px track with ink fill, `role=progressbar`, and a text line such as "41.2 MB of 100 MB scanned — finished". |
+| `HexViewer` | `imageId`, `candidate?`, `imageSize?`, `offset?` | 16-byte-per-row hex + ASCII grid from `hexToRows`. Highlights the candidate's `header_length` bytes (tint plus 1 px underline). Offset input via `parseOffset` with an inline invalid message, Previous/Next 256 buttons clamped to the image, Go to start/end for the selected candidate, stale responses dropped via a sequence counter. |
+| `HexGrid` | `rows`, `highlightStart?`, `highlightEnd?` | The table inside HexViewer; byte and ASCII cells render individually so the header highlight follows the bytes. |
+| `StatusLabel` | `status` | 12 px colour square plus the status word — status is never colour alone. |
+| `BlockDiagram` | none | Hand-written inline SVG system block diagram on `/diagrams`. |
+| `PipelineDiagram` | none | Hand-written inline SVG seven-step carving workflow on `/diagrams`. |
+
+Results page composition: ProgressLine, DiskMap and EntropyStrip share the
+same width and left edge, followed by the candidate table and the candidate
+hex viewer; one selected-candidate id keeps all views in sync.
+

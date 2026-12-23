@@ -5,7 +5,7 @@ export default function ScanSettings({ fileTypes, values, onChange, onStart, dis
 
   function handleMaxSize(e) {
     const n = parseInt(e.target.value, 10)
-    if (Number.isFinite(n) && n > 0) onChange('maxFileSizeMb', n)
+    if (Number.isFinite(n)) onChange('maxFileSizeMb', Math.max(1, Math.min(100, n)))
   }
 
   return (
@@ -51,7 +51,7 @@ export default function ScanSettings({ fileTypes, values, onChange, onStart, dis
           <input
             type="number"
             min="1"
-            max="2000"
+            max="100"
             value={maxFileSizeMb}
             onChange={handleMaxSize}
             style={{ width: '72px' }}
@@ -73,7 +73,9 @@ export default function ScanSettings({ fileTypes, values, onChange, onStart, dis
 
       {disabled && (
         <p style={{ marginTop: '8px', fontSize: '12px', color: 'var(--color-muted)' }}>
-          Upload an image to enable scanning.
+          {selectedTypes.size === 0
+            ? 'Select at least one file type to enable scanning.'
+            : 'Upload an image to enable scanning.'}
         </p>
       )}
     </div>

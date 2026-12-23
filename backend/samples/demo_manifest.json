@@ -1,0 +1,162 @@
+[
+  {
+    "name": "png_gradient",
+    "type": "png",
+    "offset": 16384,
+    "offset_hex": "0x00004000",
+    "size_bytes": 38770,
+    "expected_status": "valid",
+    "sha256": "4dc3e0f0dd6b2b874539472b313633afd3cbd85f20f944cb10e2722363e40253",
+    "description": "Valid 240x160 gradient PNG"
+  },
+  {
+    "name": "jpeg_photo",
+    "type": "jpeg",
+    "offset": 131072,
+    "offset_hex": "0x00020000",
+    "size_bytes": 1769,
+    "expected_status": "valid",
+    "sha256": "fa78deb5368b312ecca6b45da43ab29072bbad344a5acc3af1fe300b5f8e604c",
+    "description": "Valid 240x160 JPEG"
+  },
+  {
+    "name": "bmp_bars",
+    "type": "bmp",
+    "offset": 262144,
+    "offset_hex": "0x00040000",
+    "size_bytes": 57654,
+    "expected_status": "valid",
+    "sha256": "a6582943f1335a466fec86437b7e882cca34f7ffc67eed701c7ff511c85d459f",
+    "description": "Valid 160x120 color-bar BMP"
+  },
+  {
+    "name": "gif_checker",
+    "type": "gif",
+    "offset": 393216,
+    "offset_hex": "0x00060000",
+    "size_bytes": 1366,
+    "expected_status": "valid",
+    "sha256": "e9a16496ffbbacc21180975eb5783e57ddc466df3444231b7e10b9d8217223dd",
+    "description": "Valid 200x140 GIF"
+  },
+  {
+    "name": "pdf_report",
+    "type": "pdf",
+    "offset": 524288,
+    "offset_hex": "0x00080000",
+    "size_bytes": 750,
+    "expected_status": "valid",
+    "sha256": "0bf741395adf72fa2078bb1981469c01d8bb29c2c47a27998216e4e87e537d93",
+    "description": "Valid readable PDF document"
+  },
+  {
+    "name": "zip_archive",
+    "type": "zip",
+    "offset": 589824,
+    "offset_hex": "0x00090000",
+    "size_bytes": 359,
+    "expected_status": "valid",
+    "sha256": "cdaea3ac9fd635db83241a456b4469334dc2441547cf87be953d6643ab6d8b6e",
+    "description": "Valid ZIP with readme.txt & case_notes.txt"
+  },
+  {
+    "name": "docx_sample",
+    "type": "docx",
+    "offset": 655360,
+    "offset_hex": "0x000a0000",
+    "size_bytes": 548,
+    "expected_status": "valid",
+    "sha256": "bf79af483dc3b814f3b88315c3b34ba072c64c6feeb2c82740a5e2e8037ce567",
+    "description": "Valid OOXML DOCX stub"
+  },
+  {
+    "name": "rtf_note",
+    "type": "rtf",
+    "offset": 720896,
+    "offset_hex": "0x000b0000",
+    "size_bytes": 110,
+    "expected_status": "valid",
+    "sha256": "eee1dc8ebc31f74d18c0e2a89acf3d7040cbe041d603e52c11458bf25bdea640",
+    "description": "Valid RTF document"
+  },
+  {
+    "name": "gzip_log",
+    "type": "gzip",
+    "offset": 786432,
+    "offset_hex": "0x000c0000",
+    "size_bytes": 95,
+    "expected_status": "valid",
+    "sha256": "e5b3d33f570fb5ffa17cbfb3785c0ebea6b4ed3f9241aa50c1b2b1b4aa3ca4da",
+    "description": "Valid Gzip compressed log"
+  },
+  {
+    "name": "sqlite_db",
+    "type": "sqlite",
+    "offset": 851968,
+    "offset_hex": "0x000d0000",
+    "size_bytes": 8192,
+    "expected_status": "valid",
+    "sha256": "f135018d3a2d2d266923207d8b25222d89e3c73380b0700602877afb7eeafdaa",
+    "description": "Valid SQLite database with 3 rows"
+  },
+  {
+    "name": "wav_tone",
+    "type": "wav",
+    "offset": 917504,
+    "offset_hex": "0x000e0000",
+    "size_bytes": 8044,
+    "expected_status": "valid",
+    "sha256": "1ac72639e36df2878c3afd33f0b52b48cb1276891b830ba5e2a5eb292cdc185c",
+    "description": "Valid playable 440Hz WAV audio"
+  },
+  {
+    "name": "corrupt_png",
+    "type": "png",
+    "offset": 1114112,
+    "offset_hex": "0x00110000",
+    "size_bytes": 551,
+    "expected_status": "corrupt",
+    "sha256": "d1a0251b24e64ea196322c961fdd037de5fcac7e829b61a28233abb9397c5c30",
+    "description": "Flipped byte inside IDAT (CRC mismatch)"
+  },
+  {
+    "name": "frag_png",
+    "type": "png",
+    "offset": 1179648,
+    "offset_hex": "0x00120000",
+    "size_bytes": 8743,
+    "expected_status": "corrupt",
+    "sha256": "6d0520fb2ac05fa1d4034edaed5263e6514aa8b627f31e67145ea397186621d6",
+    "description": "Fragmented PNG with 8 KB zero gap"
+  },
+  {
+    "name": "fake_jpeg",
+    "type": "jpeg",
+    "offset": 1310720,
+    "offset_hex": "0x00140000",
+    "size_bytes": 127,
+    "expected_status": "rejected",
+    "sha256": "8c19da1cf4e02c60d0c7e90467de916e2c929a592ef35e422d0e53f91a6c68c4",
+    "description": "False positive JPEG magic"
+  },
+  {
+    "name": "fake_png",
+    "type": "png",
+    "offset": 1343488,
+    "offset_hex": "0x00148000",
+    "size_bytes": 137,
+    "expected_status": "rejected",
+    "sha256": "db8941fdf7f585d92fd699ead21141b859bca9fb0a3b95583571f744d33e0800",
+    "description": "False positive PNG magic"
+  },
+  {
+    "name": "pdf_no_eof",
+    "type": "pdf",
+    "offset": 1835008,
+    "offset_hex": "0x001c0000",
+    "size_bytes": 745,
+    "expected_status": "size_guessed",
+    "sha256": "b6d1c6297f60387f197805d8446bfc586be68b1c12e55b54875278f4509fefec",
+    "description": "Stripped %%EOF footer"
+  }
+]

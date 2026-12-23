@@ -37,6 +37,25 @@ def test_content_length_guard_rejects_early(client):
     assert upload(client, bytes(3_000_000)).status_code == 413
 
 
+def test_invalid_content_length_is_400(client):
+    r = client.post(
+        f"{API}/images",
+        headers={"content-length": "not-a-number"},
+        files={"file": ("img.dd", b"abc", "application/octet-stream")},
+    )
+    assert r.status_code == 400
+
+
+def test_uploaded_file_is_read_only(client, settings):
+    import stat
+
+    upload(client, b"evidence bytes")
+    stored = list((Path(settings.storage_dir) / "uploads").glob("*"))
+    assert len(stored) == 1
+    mode = stat.S_IMODE(stored[0].stat().st_mode)
+    assert (mode & 0o222) == 0
+
+
 def test_dangerous_filename_is_only_a_label(client, settings):
     r = upload(client, b"x"*10, name="../../etc/<script>alert(1)</script>.dd")
     fn = r.json()["filename"]

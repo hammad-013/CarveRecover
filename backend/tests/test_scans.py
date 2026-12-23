@@ -99,3 +99,27 @@ def test_rejected_sample_is_stored_with_its_total(client, settings):
     cands = client.get(f"{API}/scans/{scan_id}/candidates").json()
     assert [c["status"] for c in cands] == ["rejected", "rejected"]
     assert client.get(f"{API}/scans/{scan_id}").json()["rejected_total"] == 5
+
+
+def test_timeout_enforced_in_candidate_loop(tmp_path):
+    from engine.pipeline import scan_image
+    from engine.models import ScanConfig
+
+    data = bytearray(16384)
+    blob = tiny_png()
+    data[1024:1024 + len(blob)] = blob
+    img = tmp_path / "img.dd"
+    img.write_bytes(bytes(data))
+
+    called = 0
+
+    def timeout_now():
+        nonlocal called
+        called += 1
+        raise TimeoutError("boom")
+
+    try:
+        scan_image(img, ScanConfig(types=["png"]), check_timeout=timeout_now)
+        assert False, "expected TimeoutError"
+    except TimeoutError:
+        assert called == 1

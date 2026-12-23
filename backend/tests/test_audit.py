@@ -38,7 +38,7 @@ def test_audit_trail_for_a_full_flow(client):
     client.get(f"{API}/recovered/{rid}/download")
     with client.session_factory() as db:
         events = [e.event for e in db.query(AuditLog).order_by(AuditLog.id)]
-    assert events == ["upload", "scan_start", "scan_finish", "recover", "download"]
+    assert events == ["signup", "upload", "scan_start", "scan_finish", "recover", "download"]
 
 
 def test_failed_scan_is_audited(client, settings):

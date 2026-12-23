@@ -1,3 +1,5 @@
+import dataclasses
+
 from sqlalchemy.orm import sessionmaker
 from starlette.testclient import TestClient
 
@@ -32,3 +34,21 @@ def test_stale_running_scans_are_failed_at_startup(settings, db_engine):
         pass
     with factory() as db:
         assert db.get(Scan, scan_id).status == "failed"
+
+
+def test_static_spa_serving_and_api_404_isolation(settings, db_engine, tmp_path):
+    static = tmp_path / "static"
+    assets = static / "assets"
+    assets.mkdir(parents=True)
+    (static / "index.html").write_text("<html><body>SPA</body></html>", encoding="utf-8")
+    (assets / "app.js").write_text("console.log(1);", encoding="utf-8")
+
+    cfg = dataclasses.replace(settings, static_dir=str(static))
+    factory = sessionmaker(bind=db_engine, expire_on_commit=False)
+    with TestClient(create_app(cfg, factory)) as c:
+        assert c.get("/").text == "<html><body>SPA</body></html>"
+        assert c.get("/scan").text == "<html><body>SPA</body></html>"
+        assert c.get("/assets/app.js").text == "console.log(1);"
+        assert c.get("/api/v1/health").json() == {"status": "ok"}
+        api_404 = c.get("/api/v1/does-not-exist")
+        assert api_404.status_code == 404 and "detail" in api_404.json()

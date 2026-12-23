@@ -9,14 +9,16 @@ export default function FileTypePicker({ fileTypes, selected, onChange }) {
 
   function toggle(id) {
     const next = new Set(selected)
-    next.has(id) ? next.delete(id) : next.add(id)
+    if (next.has(id)) next.delete(id)
+    else next.add(id)
     onChange(next)
   }
 
   function setGroup(group, checked) {
     const next = new Set(selected)
     for (const ft of groups.get(group)) {
-      checked ? next.add(ft.id) : next.delete(ft.id)
+      if (checked) next.add(ft.id)
+      else next.delete(ft.id)
     }
     onChange(next)
   }

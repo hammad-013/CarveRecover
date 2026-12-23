@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getFileTypes, startScan } from '../api.js'
+import { fileTypes as builtinTypes } from '../mock/mockData.js'
 import UploadPanel   from '../components/UploadPanel.jsx'
 import ImageInfo     from '../components/ImageInfo.jsx'
 import ScanSettings  from '../components/ScanSettings.jsx'
@@ -21,7 +22,6 @@ export default function Scan() {
 
   const [fileTypes,     setFileTypes]     = useState([])
   const [ftLoading,     setFtLoading]     = useState(true)
-  const [ftError,       setFtError]       = useState(null)
 
   const [selectedTypes,   setSelectedTypes]   = useState(new Set())
   const [sectorAligned,   setSectorAligned]   = useState(true)
@@ -29,22 +29,26 @@ export default function Scan() {
 
   const [starting,  setStarting]  = useState(false)
   const [startError, setStartError] = useState(null)
+  const [ftWarning, setFtWarning] = useState(null)
 
   useEffect(() => {
     let cancelled = false
-    setFtLoading(true)
-    setFtError(null)
 
     getFileTypes()
       .then(types => {
         if (cancelled) return
         setFileTypes(types)
         setSelectedTypes(new Set(types.map(t => t.id)))
+        setFtWarning(null)
         setFtLoading(false)
       })
       .catch(err => {
         if (cancelled) return
-        setFtError(err)
+        // Backend unreachable (proxy 502 / network error): keep the page usable
+        // with the bundled type list and say so instead of dead-ending.
+        setFileTypes(builtinTypes)
+        setSelectedTypes(new Set(builtinTypes.map(t => t.id)))
+        setFtWarning(err?.status ?? 'network')
         setFtLoading(false)
       })
 
@@ -96,9 +100,8 @@ export default function Scan() {
             }}>
               <HexViewer
                 imageId={image.id}
+                imageSize={image.size_bytes}
                 offset={0}
-                length={256}
-                headerLength={0}
               />
             </div>
           </div>
@@ -108,13 +111,16 @@ export default function Scan() {
       <Section>
         <p className="section-heading">Scan settings</p>
 
+        {ftWarning != null && (
+          <p style={{ margin: '0 0 10px', fontSize: '13px', color: 'var(--color-truncated)' }}>
+            Backend unreachable ({String(ftWarning)}). Showing the built-in type list — start
+            the API server on port 8000, or run <span className="mono">npm run dev:mock</span> for the offline demo.
+          </p>
+        )}
+
         {ftLoading ? (
           <p style={{ fontSize: '13px', color: 'var(--color-muted)' }}>
             Loading file types…
-          </p>
-        ) : ftError ? (
-          <p style={{ fontSize: '13px', color: 'var(--color-corrupt)' }}>
-            Failed to load file types: {String(ftError.detail ?? ftError)} ({ftError.status ?? '—'})
           </p>
         ) : (
           <ScanSettings
@@ -122,7 +128,7 @@ export default function Scan() {
             values={{ selectedTypes, sectorAligned, maxFileSizeMb }}
             onChange={handleSettingsChange}
             onStart={handleStartScan}
-            disabled={!image || starting}
+            disabled={!image || starting || selectedTypes.size === 0}
           />
         )}
 
@@ -132,7 +138,7 @@ export default function Scan() {
           </p>
         )}
 
-        {!image && !ftLoading && !ftError && (
+        {!image && !ftLoading && (
           <p style={{ marginTop: '12px', fontSize: '12px', color: 'var(--color-muted)' }}>
             No image uploaded yet.
           </p>

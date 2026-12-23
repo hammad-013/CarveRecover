@@ -6,18 +6,13 @@ from sqlalchemy import pool
 
 from alembic import context
 
+from app.config import load_settings
 from app.models import Base
 
 # this is the Alembic Config object, which provides access to the values within the .ini file in use.
 config = context.config
 
-config.set_main_option(
-    "sqlalchemy.url",
-    os.environ.get(
-        "CARVE_DATABASE_URL",
-        "postgresql+psycopg://carve:carve@localhost:5432/carverecover",
-    ),
-)
+config.set_main_option("sqlalchemy.url", load_settings().database_url)
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)

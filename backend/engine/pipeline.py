@@ -10,7 +10,13 @@ from .carver import build_candidate
 from .entropy import entropy_map, downsample
 
 
-def scan_image(image_path, config: ScanConfig, progress=None) -> ScanResult:
+def scan_image(
+    image_path,
+    config: ScanConfig,
+    progress=None,
+    check_timeout=None,
+    on_candidate=None,
+) -> ScanResult:
     image_path = Path(image_path)
 
     if not config.types:
@@ -51,6 +57,9 @@ def scan_image(image_path, config: ScanConfig, progress=None) -> ScanResult:
 
     with open(image_path, "rb") as f:
         for hit in hits:
+            if check_timeout is not None:
+                check_timeout()
+
             if hit.offset < covered_until.get(hit.type_id, 0):
                 continue
 
@@ -62,12 +71,16 @@ def scan_image(image_path, config: ScanConfig, progress=None) -> ScanResult:
                 if rejected_kept < config.max_rejected:
                     candidates.append(candidate)
                     rejected_kept += 1
+                    if on_candidate is not None:
+                        on_candidate(candidate)
                 continue
 
             if candidate.file_type not in selected_types:
                 continue
 
             candidates.append(candidate)
+            if on_candidate is not None:
+                on_candidate(candidate)
             covered_until[hit.type_id] = candidate.end_offset
             accepted_count += 1
 
@@ -75,10 +88,16 @@ def scan_image(image_path, config: ScanConfig, progress=None) -> ScanResult:
                 limit_reached = True
                 break
 
+    if check_timeout is not None:
+        check_timeout()
+
     duration_ms = (time.monotonic() - t_start) * 1000.0
 
     raw_entropy = entropy_map(image_path, block_size=4096)
     entropy = downsample(raw_entropy, 2000)
+
+    if check_timeout is not None:
+        check_timeout()
 
     return ScanResult(
         candidates=candidates,

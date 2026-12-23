@@ -177,13 +177,25 @@ def end_png(f, start: int, limit: int) -> EndResult:
 
 
 def end_pdf(f, start: int, limit: int) -> EndResult:
-    idx_sx = find_forward(f, start, b"startxref", limit)
+    next_pdf = find_forward(f, start + 5, b"%PDF-", limit)
+    search_limit = next_pdf if next_pdf != -1 else limit
+
+    idx_sx = find_forward(f, start, b"startxref", search_limit)
     if idx_sx == -1:
         return EndResult(limit, False, "max_size")
-    idx_eof = find_forward(f, idx_sx, b"%%EOF", limit)
-    if idx_eof == -1:
+
+    last_eof = -1
+    pos = idx_sx
+    while pos < search_limit:
+        idx_eof = find_forward(f, pos, b"%%EOF", search_limit)
+        if idx_eof == -1:
+            break
+        last_eof = idx_eof
+        pos = idx_eof + 5
+
+    if last_eof == -1:
         return EndResult(limit, False, "max_size")
-    return EndResult(idx_eof + 5, True, "footer")
+    return EndResult(last_eof + 5, True, "footer")
 
 
 def end_zip(f, start: int, limit: int) -> EndResult:

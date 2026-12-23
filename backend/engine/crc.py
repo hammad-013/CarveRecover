@@ -1,7 +1,3 @@
-"""CRC algorithms that are not zlib.crc32.
-Ogg uses the direct (non-reflected) CRC-32 polynomial 0x04C11DB7, seeded with
-zero and with the checksum field zeroed while it is computed.
-"""
 
 _TABLE = []
 for _i in range(256):

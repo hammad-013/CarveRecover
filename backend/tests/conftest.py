@@ -40,9 +40,28 @@ def make_scan(db):
 
 
 @pytest.fixture
+def anon_client(settings, db_engine):
+    factory = sessionmaker(bind=db_engine, expire_on_commit=False)
+    app = create_app(settings, factory)
+    with TestClient(app) as c:
+        c.session_factory = factory
+        yield c
+
+
+@pytest.fixture
 def client(settings, db_engine):
     factory = sessionmaker(bind=db_engine, expire_on_commit=False)
     app = create_app(settings, factory)
     with TestClient(app) as c:
         c.session_factory = factory
+        r = c.post(
+            "/api/v1/auth/signup",
+            json={
+                "username": "tester",
+                "email": "tester@example.com",
+                "password": "Password123",
+            },
+        )
+        assert r.status_code == 201, r.text
+        c.test_user = r.json()
         yield c

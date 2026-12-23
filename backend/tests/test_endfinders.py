@@ -65,3 +65,13 @@ def test_finders_respect_start_offset(tmp_path):
     data = tiny_png()
     r = run(end_png, tmp_path, bytes(100) + data + b"junk", start=100)
     assert r.end == 100 + len(data)
+
+
+def test_pdf_uses_last_eof_before_next_pdf(tmp_path):
+    first = tiny_pdf()
+    update = b"\n% incremental update\nstartxref\n10\n%%EOF"
+    combined = first + update
+    second = tiny_pdf()
+    r = run(end_pdf, tmp_path, combined + b"\n" + second)
+    assert r.found is True
+    assert r.end == len(combined)

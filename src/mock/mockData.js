@@ -8,16 +8,14 @@ export const fileTypes = [
   { id: 'webp',  label: 'WebP',  group: 'Images' },
   { id: 'ico',   label: 'ICO',   group: 'Images' },
   { id: 'heic',  label: 'HEIC',  group: 'Images' },
-
   // Documents
   { id: 'pdf',   label: 'PDF',   group: 'Documents' },
   { id: 'docx',  label: 'DOCX',  group: 'Documents' },
   { id: 'xlsx',  label: 'XLSX',  group: 'Documents' },
   { id: 'pptx',  label: 'PPTX',  group: 'Documents' },
   { id: 'odt',   label: 'ODT',   group: 'Documents' },
-  { id: 'rtf',   label: 'RTF',   group: 'Documents' },
+  { id: 'rtf',   label: 'RTF',  group: 'Documents' },
   { id: 'epub',  label: 'EPUB',  group: 'Documents' },
-
   // Archives
   { id: 'zip',   label: 'ZIP',   group: 'Archives' },
   { id: 'gz',    label: 'GZ',    group: 'Archives' },
@@ -25,14 +23,12 @@ export const fileTypes = [
   { id: 'xz',    label: 'XZ',    group: 'Archives' },
   { id: 'rar',   label: 'RAR',   group: 'Archives' },
   { id: '7z',    label: '7Z',    group: 'Archives' },
-
   // Audio and video
   { id: 'mp3',   label: 'MP3',   group: 'Audio and video' },
   { id: 'mp4',   label: 'MP4',   group: 'Audio and video' },
   { id: 'wav',   label: 'WAV',   group: 'Audio and video' },
   { id: 'flac',  label: 'FLAC',  group: 'Audio and video' },
   { id: 'avi',   label: 'AVI',   group: 'Audio and video' },
-
   // Other
   { id: 'sqlite', label: 'SQLite', group: 'Other' },
   { id: 'xml',    label: 'XML',    group: 'Other' },
@@ -48,238 +44,80 @@ export const mockImage = {
   uploaded_at:   '2026-12-04T10:15:00Z',
 };
 
+// Shared per-candidate shape used by both the normal and stress fixtures.
+function cand(id, type, startSector, sectorCount, status, note, headerLength) {
+  return {
+    id,
+    file_type:     type,
+    start_offset:   startSector * 512,
+    end_offset:     (startSector + sectorCount) * 512,
+    size_bytes:     sectorCount * 512,
+    status,
+    note,
+    header_length: headerLength,
+    sha256: null, sha512: null, recovered_id: null,
+  }
+}
+
 export const mockCandidates = [
-  {
-    id: 1,
-    file_type:    'jpeg',
-    start_offset: 512 * 2,          
-    end_offset:   512 * 112,        
-    size_bytes:   512 * 110,        
-    status:       'valid',
-    note:         '',
-    sha256:       null,
-    sha512:       null,
-    header_length: 3,
-    recovered_id: null,
-  },
-  {
-    id: 2,
-    file_type:    'png',
-    start_offset: 512 * 160,        
-    end_offset:   512 * 480,        
-    size_bytes:   512 * 320,        
-    status:       'valid',
-    note:         '',
-    sha256:       null,
-    sha512:       null,
-    header_length: 4,
-    recovered_id: null,
-  },
-  {
-    id: 3,
-    file_type:    'pdf',
-    start_offset: 512 * 600,        
-    end_offset:   512 * 1800,       
-    size_bytes:   512 * 1200,       
-    status:       'valid',
-    note:         '',
-    sha256:       null,
-    sha512:       null,
-    header_length: 4,
-    recovered_id: null,
-  },
-  {
-    id: 4,
-    file_type:    'zip',
-    start_offset: 512 * 2048,       
-    end_offset:   512 * 4096,       
-    size_bytes:   512 * 2048,       
-    status:       'valid',
-    note:         '',
-    sha256:       null,
-    sha512:       null,
-    header_length: 4,
-    recovered_id: null,
-  },
-  {
-    id: 5,
-    file_type:    'mp3',
-    start_offset: 512 * 4608,       
-    end_offset:   512 * 6144,       
-    size_bytes:   512 * 1536,       
-    status:       'valid',
-    note:         '',
-    sha256:       null,
-    sha512:       null,
-    header_length: 3,
-    recovered_id: null,
-  },
-  {
-    id: 6,
-    file_type:    'docx',
-    start_offset: 512 * 6400,       
-    end_offset:   512 * 7168,       
-    size_bytes:   512 * 768,        
-    status:       'valid',
-    note:         '',
-    sha256:       null,
-    sha512:       null,
-    header_length: 4,
-    recovered_id: null,
-  },
-  {
-    id: 7,
-    file_type:    'sqlite',
-    start_offset: 512 * 8192,       
-    end_offset:   512 * 10240,      
-    size_bytes:   512 * 2048,       
-    status:       'valid',
-    note:         '',
-    sha256:       null,
-    sha512:       null,
-    header_length: 4,
-    recovered_id: null,
-  },
-  {
-    id: 8,
-    file_type:    'gif',
-    start_offset: 512 * 10752,      
-    end_offset:   512 * 11264,      
-    size_bytes:   512 * 512,        
-    status:       'valid',
-    note:         '',
-    sha256:       null,
-    sha512:       null,
-    header_length: 4,
-    recovered_id: null,
-  },
-  {
-    id: 9,
-    file_type:    'jpeg',
-    start_offset: 512 * 12288,      
-    end_offset:   512 * 12800,      
-    size_bytes:   512 * 512,        
-    status:       'corrupt',
-    note:         'Footer marker missing; file appears truncated mid-stream',
-    sha256:       null,
-    sha512:       null,
-    header_length: 3,
-    recovered_id: null,
-  },
-  {
-    id: 10,
-    file_type:    'mp4',
-    start_offset: 512 * 14336,      
-    end_offset:   512 * 20480,      
-    size_bytes:   512 * 6144,       
-    status:       'corrupt',
-    note:         'moov atom not found; container structure invalid',
-    sha256:       null,
-    sha512:       null,
-    header_length: 4,
-    recovered_id: null,
-  },
-  {
-    id: 11,
-    file_type:    'png',
-    start_offset: 512 * 22016,      
-    end_offset:   512 * 22528,      
-    size_bytes:   512 * 512,        
-    status:       'truncated',
-    note:         'IEND chunk absent; image likely spans a bad sector',
-    sha256:       null,
-    sha512:       null,
-    header_length: 4,
-    recovered_id: null,
-  },
-  {
-    id: 12,
-    file_type:    'zip',
-    start_offset: 512 * 24064,      
-    end_offset:   512 * 26112,      
-    size_bytes:   512 * 2048,       
-    status:       'size_guessed',
-    note:         'Central directory missing; size estimated from local headers',
-    sha256:       null,
-    sha512:       null,
-    header_length: 4,
-    recovered_id: null,
-  },
-  {
-    id: 13,
-    file_type:    'bmp',
-    start_offset: 512 * 28160,      
-    end_offset:   512 * 29184,      
-    size_bytes:   512 * 1024,       
-    status:       'size_guessed',
-    note:         'BMP header declares size 0; size inferred from image dimensions',
-    sha256:       null,
-    sha512:       null,
-    header_length: 2,
-    recovered_id: null,
-  },
-  {
-    id: 14,
-    file_type:    'xml',
-    start_offset: 512 * 30720,      
-    end_offset:   512 * 30976,      
-    size_bytes:   512 * 256,        
-    status:       'rejected',
-    note:         'Header matched but content failed XML well-formedness check',
-    sha256:       null,
-    sha512:       null,
-    header_length: 2,
-    recovered_id: null,
-  },
-];
+  cand(1,  'jpeg',   2,     110, 'valid',        '', 3),
+  cand(2,  'png',    160,   320, 'valid',        '', 4),
+  cand(3,  'pdf',    600,   1200, 'valid',       '', 4),
+  cand(4,  'zip',    2048,  2048, 'valid',       '', 4),
+  cand(5,  'mp3',    4608,  1536, 'valid',       '', 3),
+  cand(6,  'docx',   6400,   768, 'valid',       '', 4),
+  cand(7,  'sqlite', 8192,  2048, 'valid',       '', 4),
+  cand(8,  'gif',    10752,  512, 'valid',       '', 4),
+  cand(9,  'jpeg',   12288,  512, 'corrupt',     'Footer marker missing; file appears truncated mid-stream', 3),
+  cand(10, 'mp4',    14336, 6144, 'corrupt',     'moov atom not found; container structure invalid', 4),
+  cand(11, 'png',    22016,  512, 'truncated',   'IEND chunk absent; image likely spans a bad sector', 4),
+  cand(12, 'zip',    24064, 2048, 'size_guessed', 'Central directory missing; size estimated from local headers', 4),
+  cand(13, 'bmp',    28160, 1024, 'size_guessed', 'BMP header declares size 0; size inferred from image dimensions', 2),
+  cand(14, 'xml',    30720,  256, 'rejected',    'Header matched but content failed XML well-formedness check', 2),
+]
 
-// Entropy 
-// 1000 values, 0–8 bits/byte.
-// Regions of interest:
-//   0–49    : near-zero  (empty / zeroed sectors)
-//   50–99   : low (0.3–1.5)
-//   100–199 : normal filesystem (3–5)
-//   200–249 : high entropy — compressed / encrypted (7.5–8)
-//   250–299 : near-zero again (more empty space)
-//   300–549 : normal filesystem (3–5)
-//   550–649 : high entropy (7.5–8)  — large archive / mp4 region
-//   650–699 : low (0.5–2)
-//   700–999 : normal-high mix (4–7)
-function makeEntropy() {
-  const values = [];
-  let seed = 0x1a2b3c4d;
-  function lcg() {
-    seed = (seed * 1664525 + 1013904223) & 0xffffffff;
-    return (seed >>> 0) / 0x100000000;
+// Entropy: 1000 values with zeroed, low, normal and near-8 regions.
+function makeEntropy(count) {
+  const values = []
+  let seed = 0x1a2b3c4d
+  const lcg = () => {
+    seed = (seed * 1664525 + 1013904223) & 0xffffffff
+    return (seed >>> 0) / 0x100000000
   }
-
-  function push(min, max) {
-    const v = min + lcg() * (max - min);
-    values.push(Math.round(v * 100) / 100);
+  const push = (n, min, max) => {
+    for (let i = 0; i < n; i++) values.push(Math.round((min + lcg() * (max - min)) * 100) / 100)
   }
-
-  for (let i = 0; i < 50; i++)  push(0, 0.08);       // zeroed sectors
-  for (let i = 0; i < 50; i++)  push(0.3, 1.5);       // low
-  for (let i = 0; i < 100; i++) push(3.0, 5.2);       // normal FS
-  for (let i = 0; i < 50; i++)  push(7.5, 8.0);       // compressed
-  for (let i = 0; i < 50; i++)  push(0, 0.05);        // empty
-  for (let i = 0; i < 250; i++) push(2.8, 5.5);       // normal FS
-  for (let i = 0; i < 100; i++) push(7.6, 8.0);       // archive / video
-  for (let i = 0; i < 50; i++)  push(0.5, 2.0);       // low
-  for (let i = 0; i < 300; i++) push(3.5, 7.2);       // normal-high mix
-
-  return values;  
+  if (count >= 25600) {
+    push(3200, 0, 0.08)    // zeroed
+    push(3200, 0.3, 1.5)   // low
+    push(6400, 3.0, 5.2)   // normal filesystem
+    push(3200, 7.5, 8.0)   // compressed / encrypted
+    push(3200, 0, 0.05)    // empty
+    push(3200, 2.8, 5.5)   // normal
+    push(1600, 7.6, 8.0)   // archive region
+    push(1600, 0.5, 2.0)   // low
+    push(3200, 3.5, 7.2)   // mixed
+  } else {
+    push(50, 0, 0.08)
+    push(50, 0.3, 1.5)
+    push(100, 3.0, 5.2)
+    push(50, 7.5, 8.0)
+    push(50, 0, 0.05)
+    push(250, 2.8, 5.5)
+    push(100, 7.6, 8.0)
+    push(50, 0.5, 2.0)
+    push(300, 3.5, 7.2)
+  }
+  while (values.length > count) values.pop()
+  return values
 }
 
 export const mockEntropy = {
   block_size: 4096,
-  values:     makeEntropy(),
-};
+  values: makeEntropy(1000),
+}
 
-// Hex data 
-// 256 bytes that look like the start of a USB MBR / small FAT image.
-// First 2 bytes: EB 58 (x86 JMP short), then OEM signature "MSDOS5.0",
-// followed by BPB fields and the rest filled with plausible values.
+// 256 bytes that look like the start of a USB MBR / FAT image.
 export const mockHex =
   'eb58904d53444f53352e302000020880' +
   'f80002000000000000a00001000c0200' +
@@ -297,6 +135,53 @@ export const mockHex =
   'b4088af0cd1372bfa0b57c8800b80102' +
   'cd1372a2a0b57c8a0024ff7430cd1372' +
   '1fa0b57c8800b8010bcd13720de83e00' +
-  '0000000000000000000000000055aa';
+  '0000000000000000000000000055aa'
 
-export const mockHexPadded = mockHex.replace(/\s/g, '').padEnd(512, '00').slice(0, 512);
+// ---------------------------------------------------------------------------
+// Stress fixtures (VITE_STRESS=true): 100 MB image, 5000 candidates,
+// 25,600 entropy values. Built lazily and cached on first use.
+// ---------------------------------------------------------------------------
+
+export const STRESS_IMAGE = {
+  ...mockImage,
+  filename:   'stress-100mb.dd',
+  size_bytes: 104_857_600,
+}
+
+let stressCandidates = null
+export function getStressCandidates() {
+  if (stressCandidates) return stressCandidates
+  const statuses = ['valid', 'valid', 'valid', 'corrupt', 'truncated', 'size_guessed', 'rejected']
+  const types = ['jpeg', 'png', 'pdf', 'zip', 'mp3', 'mp4', 'docx', 'sqlite', 'gif', 'bmp']
+  stressCandidates = []
+  for (let i = 0; i < 5000; i++) {
+    const status = statuses[i % statuses.length]
+    const type = types[i % types.length]
+    const start = Math.floor((i / 5000) * STRESS_IMAGE.size_bytes / 512) * 512
+    stressCandidates.push(cand(i + 1, type, start / 512, 64, status, '', 4))
+  }
+  return stressCandidates
+}
+
+let stressEntropy = null
+export function getStressEntropy() {
+  if (!stressEntropy) {
+    stressEntropy = {
+      block_size: 4096,
+      values: makeEntropy(25600),
+    }
+  }
+  return stressEntropy
+}
+
+// Deterministic byte generator so any hex window of the stress image is
+// stable across page reloads and navigation.
+export function stressHexAt(offset, length) {
+  let seed = (offset >>> 0) ^ 0x9e3779b9
+  let hex = ''
+  for (let i = 0; i < length; i++) {
+    seed = (seed * 1664525 + 1013904223) & 0xffffffff
+    hex += ((seed >>> 24) & 0xff).toString(16).padStart(2, '0')
+  }
+  return hex
+}

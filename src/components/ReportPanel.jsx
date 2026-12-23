@@ -13,27 +13,9 @@ export default function ReportPanel({ scanId }) {
           Download report (HTML)
         </a>
       </div>
-
-      <p style={{ fontSize: '14px', fontWeight: 600, margin: '20px 0 8px', color: 'var(--color-ink)' }}>
-        Limitations
-      </p>
-      <ul style={{ margin: 0, paddingLeft: '20px' }}>
-        {LIMITATIONS.map(text => (
-          <li key={text} style={{ fontSize: '14px', color: 'var(--color-muted)', marginBottom: '4px' }}>
-            {text}
-          </li>
-        ))}
-      </ul>
     </div>
   )
 }
-
-const LIMITATIONS = [
-  'Fragmented files cannot be rebuilt.',
-  'Overwritten data is lost.',
-  'Weak-footer types can give guessed sizes.',
-  'Original names and timestamps are not recovered.',
-]
 
 const linkStyle = {
   display:         'inline-flex',

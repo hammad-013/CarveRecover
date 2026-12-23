@@ -1,0 +1,48 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-carve}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-carve}
+      POSTGRES_DB: ${POSTGRES_DB:-carverecover}
+    volumes:
+      - carverecover_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-carve} -d $${POSTGRES_DB:-carverecover}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${CARVE_PORT:-8080}:8000"
+    environment:
+      CARVE_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-carve}:${POSTGRES_PASSWORD:-carve}@db:5432/${POSTGRES_DB:-carverecover}
+      CARVE_STORAGE_DIR: /app/storage
+      CARVE_STATIC_DIR: /app/static
+      CARVE_CORS_ORIGIN: ${CARVE_CORS_ORIGIN:-http://localhost:8080}
+      CARVE_COOKIE_SECURE: ${CARVE_COOKIE_SECURE:-false}
+      CARVE_MAX_UPLOAD_BYTES: ${CARVE_MAX_UPLOAD_BYTES:-104857600}
+      CARVE_SCAN_TIMEOUT: ${CARVE_SCAN_TIMEOUT:-600}
+      CARVE_MAX_RUNNING_SCANS: ${CARVE_MAX_RUNNING_SCANS:-2}
+      CARVE_MAX_REJECTED: ${CARVE_MAX_REJECTED:-50}
+    volumes:
+      - carverecover_storage:/app/storage
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  carverecover_pgdata:
+  carverecover_storage:
